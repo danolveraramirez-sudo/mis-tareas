@@ -7,136 +7,40 @@ const crypto = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
 const DATA_DIR = process.env.DATA_DIR || __dirname;
 const DATA = path.join(DATA_DIR, 'tareas.json');
-const CATEGORIAS = ['', 'Prepa', 'Proyectos personales', 'Aprendizaje', 'Trabajo', 'Personal', 'Casa', 'Salud', 'Compras'];
-const TIPOS = ['', 'tarea', 'examen', 'proyecto', 'exposición'];
-const RECURRENCIAS = ['', 'diaria', 'semanal', 'mensual'];
-const LIMITE = 5 * 1024 * 1024;
-const MAX_TAREAS = 10000;
-const campos = ['texto', 'hecha', 'categoria', 'prioridad', 'vence', 'materia', 'tipo', 'notas', 'etiquetas', 'subtareas', 'recurrencia'];
-const fallo = mensaje => Object.assign(new Error(mensaje), { status: 400 });
-const objeto = v => v !== null && typeof v === 'object' && !Array.isArray(v);
-const tiene = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-function cadena(v, nombre, max, vacio = true) {
-  if (typeof v !== 'string' || v.length > max || (!vacio && !v.trim())) throw fallo(`${nombre}: texto ${vacio ? 'de hasta' : 'obligatorio, de hasta'} ${max} caracteres`);
-  return v.trim();
-}
-function opcion(v, opciones, nombre) {
-  if (!opciones.includes(v)) throw fallo(`${nombre} no válida`);
-  return v;
-}
-function fecha(v) {
-  if (v === null || v === '') return '';
-  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v) || v < '0100-01-01' || v > '9998-12-31') throw fallo('Fecha no válida');
-  const d = new Date(v + 'T12:00:00Z');
-  if (!Number.isFinite(d.getTime()) || d.toISOString().slice(0, 10) !== v) throw fallo('Fecha no válida');
-  return v;
-}
-function instante(v, nombre) {
-  if (typeof v !== 'string' || !Number.isFinite(Date.parse(v))) throw fallo(`${nombre} no válida`);
-  return new Date(v).toISOString();
-}
-function validar(b, parcial = false) {
-  if (!objeto(b)) throw fallo('Se esperaba un objeto JSON');
-  const r = {};
-  if (!parcial || tiene(b, 'texto')) {
-    // Compatibilidad con el límite histórico del título.
-    if (typeof b.texto !== 'string' || !b.texto.trim()) throw fallo('El texto es obligatorio');
-    r.texto = b.texto.trim().slice(0, 200);
-  }
-  for (const k of campos.filter(k => k !== 'texto')) {
-    if (!tiene(b, k)) continue;
-    const v = b[k];
-    if (k === 'hecha') { if (typeof v !== 'boolean') throw fallo('hecha debe ser booleano'); r[k] = v; }
-    if (k === 'categoria') r[k] = opcion(v === 'Estudio' ? 'Aprendizaje' : v === null ? '' : v, CATEGORIAS, 'Categoría');
-    if (k === 'prioridad') r[k] = opcion(v, ['alta', 'media', 'baja'], 'Prioridad');
-    if (k === 'vence') r[k] = fecha(v);
-    if (k === 'materia') r[k] = cadena(v, 'Materia', 100);
-    if (k === 'tipo') r[k] = opcion(v, TIPOS, 'Tipo');
-    if (k === 'notas') r[k] = cadena(v, 'Notas', 20000);
-    if (k === 'recurrencia') r[k] = opcion(v, RECURRENCIAS, 'Recurrencia');
-    if (k === 'etiquetas') {
-      if (!Array.isArray(v) || v.length > 30) throw fallo('Máximo 30 etiquetas');
-      r[k] = [...new Set(v.map(s => cadena(s, 'Etiqueta', 50, false)))];
-    }
-    if (k === 'subtareas') {
-      if (!Array.isArray(v) || v.length > 100) throw fallo('Máximo 100 subtareas');
-      const ids = new Set();
-      r[k] = v.map(s => {
-        if (!objeto(s) || (tiene(s, 'hecha') && typeof s.hecha !== 'boolean')) throw fallo('Subtarea no válida');
-        const id = tiene(s, 'id') ? cadena(s.id, 'ID de subtarea', 100, false) : crypto.randomUUID();
-        if (ids.has(id)) throw fallo('ID de subtarea duplicado');
-        ids.add(id);
-        return { id, texto: cadena(s.texto, 'Subtarea', 200, false), hecha: s.hecha || false };
-      });
-    }
-  }
-  return r;
-}
-function nueva(b) {
-  return { id: crypto.randomUUID(), texto: '', hecha: false, categoria: '', prioridad: 'media', vence: '', materia: '', tipo: '', notas: '', etiquetas: [], subtareas: [], recurrencia: '', creada: new Date().toISOString(), ...validar(b) };
-}
-function coherencia(t) {
-  if (t.categoria !== 'Prepa' && (t.materia || t.tipo)) throw fallo('Materia y tipo solo se usan en Prepa');
-  if (t.recurrencia && !t.vence) throw fallo('Una tarea recurrente necesita fecha límite');
-}
-function siguienteFecha(t) {
-  const d = new Date(t.vence + 'T12:00:00Z');
-  if (t.recurrencia === 'mensual') {
-    const dia = t.diaRecurrencia || d.getUTCDate();
-    d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + 1);
-    const ultimo = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
-    d.setUTCDate(Math.min(dia, ultimo));
-  } else d.setUTCDate(d.getUTCDate() + (t.recurrencia === 'semanal' ? 7 : 1));
-  return fecha(d.toISOString().slice(0, 10));
-}
-function guardar(lista) {
-  const contenido = JSON.stringify({ version: 2, tareas: lista }, null, 2);
+const { CATEGORIAS, TIPOS, RECURRENCIAS, LIMITE, MAX_TAREAS, fallo, objeto, tiene, cadena, nueva, validar, coherencia, siguienteFecha, convertir } = require('./public/task-model.js');
+let usuarios = [];
+function guardarDisco(lista, cuentas = usuarios) {
+  const contenido = JSON.stringify({ version: 2, usuarios: cuentas, tareas: lista }, null, 2);
   // Reservar espacio para la fecha de exportación: todo respaldo debe poder importarse.
   if (Buffer.byteLength(contenido, 'utf8') > LIMITE - 512) throw fallo('Los datos superan 5 MB. Exporta y archiva tareas antiguas antes de agregar más');
   fs.writeFileSync(DATA + '.tmp', contenido);
   fs.renameSync(DATA + '.tmp', DATA);
 }
-function convertir(datos) {
-  const lista = Array.isArray(datos) ? datos : objeto(datos) && Array.isArray(datos.tareas) ? datos.tareas : null;
-  if (!lista || lista.length > MAX_TAREAS || (objeto(datos) && tiene(datos, 'version') && ![1, 2].includes(datos.version))) throw fallo('Formato de respaldo no compatible');
-  const ids = new Set();
-  return lista.map(b => {
-    if (!objeto(b)) throw fallo('Tarea no válida en respaldo');
-    const copia = { ...b };
-    if (copia.categoria === 'Estudio') copia.categoria = 'Aprendizaje';
-    // Conservar categorías históricas desconocidas como etiquetas.
-    if (typeof copia.categoria === 'string' && !CATEGORIAS.includes(copia.categoria)) {
-      copia.etiquetas = [...(copia.etiquetas || []), copia.categoria]; copia.categoria = '';
-    }
-    const t = nueva(copia);
-    if (tiene(b, 'id')) {
-      t.id = cadena(typeof b.id === 'number' ? String(b.id) : b.id, 'ID', 100, false);
-      if (!/^[\w-]+$/.test(t.id)) throw fallo('ID no válido');
-    }
-    if (ids.has(t.id)) throw fallo('ID de tarea duplicado');
-    ids.add(t.id);
-    // No inventar fechas para tareas viejas: no deben sumar a las estadísticas.
-    t.creada = b.creada ? instante(b.creada, 'Fecha de creación') : '';
-    if (t.hecha && b.completada) t.completada = instante(b.completada, 'Fecha de completado');
-    if (b.siguienteId) t.siguienteId = cadena(b.siguienteId, 'Siguiente ID', 100, false);
-    if (b.diaRecurrencia !== undefined) {
-      if (!Number.isInteger(b.diaRecurrencia) || b.diaRecurrencia < 1 || b.diaRecurrencia > 31) throw fallo('Día de recurrencia no válido');
-      t.diaRecurrencia = b.diaRecurrencia;
-    }
-    coherencia(t);
-    return t;
-  });
-}
 fs.mkdirSync(DATA_DIR, { recursive: true });
-let tareas = [];
+let almacen = [];
 if (fs.existsSync(DATA)) {
   // Un archivo ilegible detiene el arranque: nunca se sustituye por una lista vacía.
   const original = fs.readFileSync(DATA, 'utf8');
   const datos = JSON.parse(original.replace(/^\uFEFF/, ''));
-  tareas = convertir(datos);
-  if (!isDeepStrictEqual(datos, { version: 2, tareas })) {
+  usuarios = datos.usuarios || [];
+  if (!Array.isArray(usuarios) || usuarios.some(u => !objeto(u) || typeof u.id !== 'string' || !/^[a-z0-9_-]{3,40}$/.test(u.nombre) || !/^[a-f0-9]{32}$/.test(u.sal) || !/^[a-f0-9]{128}$/.test(u.hash)) || new Set(usuarios.map(u => u.id)).size !== usuarios.length || new Set(usuarios.map(u => u.nombre)).size !== usuarios.length) throw new Error('Archivo de cuentas no válido');
+  if (!usuarios.length) almacen = convertir(datos);
+  else {
+    // Un mismo ID de respaldo puede existir en cuentas distintas.
+    convertir({ ...datos, tareas: [] });
+    if (!Array.isArray(datos.tareas)) throw new Error('Archivo de tareas no válido');
+    const grupos = new Map();
+    datos.tareas.forEach((t, i) => {
+      if (!objeto(t) || !usuarios.some(u => u.id === t.usuarioId)) throw new Error('Propietario de tarea no válido');
+      if (!grupos.has(t.usuarioId)) grupos.set(t.usuarioId, []);
+      grupos.get(t.usuarioId).push({ t, i });
+    });
+    almacen = new Array(datos.tareas.length);
+    for (const [usuarioId, grupo] of grupos) convertir({ version: 2, tareas: grupo.map(x => x.t) }).forEach((t, i) => { almacen[grupo[i].i] = { ...t, usuarioId }; });
+  }
+  if (!isDeepStrictEqual(datos, { version: 2, usuarios, tareas: almacen })) {
     fs.writeFileSync(DATA + `.migracion-${Date.now()}.bak`, original, { flag: 'wx' });
-    guardar(tareas);
+    guardarDisco(almacen);
   }
 }
 function json(res, status, datos) {
@@ -160,6 +64,35 @@ function cuerpo(req) {
     req.on('aborted', () => reject(fallo('Petición interrumpida')));
   });
 }
+
+const { promisify } = require('node:util');
+const derivar = promisify(crypto.scrypt);
+const sesiones = new Map(), intentos = new Map();
+const DURACION = 7 * 24 * 60 * 60 * 1000;
+let hashesActivos = 0;
+async function hashClave(clave, sal) {
+  if (hashesActivos >= 4) throw Object.assign(new Error('Inténtalo de nuevo en unos segundos'), { status: 429 });
+  hashesActivos++;
+  try { return await derivar(clave, sal, 64); } finally { hashesActivos--; }
+}
+function credenciales(b) {
+  if (!objeto(b) || typeof b.usuario !== 'string' || !/^[a-zA-Z0-9_-]{3,40}$/.test(b.usuario) || typeof b.password !== 'string' || b.password.length < 10 || b.password.length > 256) throw fallo('Usuario: 3-40 letras, números, _ o -. Contraseña: 10-256 caracteres.');
+  return { nombre: b.usuario.toLowerCase(), clave: b.password };
+}
+function sesion(req) {
+  const token = (req.headers.cookie || '').match(/(?:^|;\s*)sesion=([a-f0-9]{64})(?:;|$)/)?.[1];
+  const s = sesiones.get(token);
+  if (s && s.expira > Date.now()) return { ...s, token };
+  sesiones.delete(token); return null;
+}
+function crearSesion(req, res, cuenta) {
+  for (const [t, s] of sesiones) if (s.expira <= Date.now()) sesiones.delete(t);
+  if (sesiones.size >= 10000) sesiones.delete(sesiones.keys().next().value);
+  const token = crypto.randomBytes(32).toString('hex');
+  sesiones.set(token, { usuarioId: cuenta.id, expira: Date.now() + DURACION });
+  res.setHeader('Set-Cookie', 'sesion=' + token + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=604800' + (req.socket.encrypted || process.env.COOKIE_SECURE === '1' ? '; Secure' : ''));
+}
+
 const servidor = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
@@ -169,12 +102,60 @@ const servidor = http.createServer(async (req, res) => {
       return res.end(fs.readFileSync(path.join(__dirname, 'public', 'index.html')));
     }
     if (req.method === 'GET' && url.pathname === '/api/config') return json(res, 200, { categorias: CATEGORIAS, tipos: TIPOS, recurrencias: RECURRENCIAS });
+    if (!['GET', 'HEAD'].includes(req.method) && req.headers.origin && req.headers.origin !== 'http://' + req.headers.host && req.headers.origin !== 'https://' + req.headers.host) return json(res, 403, { error: 'Origen no permitido' });
+    const archivos = { '/manifest.json': 'application/manifest+json', '/sw.js': 'text/javascript', '/task-model.js': 'text/javascript', '/local.js': 'text/javascript', '/icon.svg': 'image/svg+xml', '/icon-192.png': 'image/png', '/icon-512.png': 'image/png' };
+    if (req.method === 'GET' && archivos[url.pathname]) {
+      res.writeHead(200, { 'Content-Type': archivos[url.pathname], 'Cache-Control': 'no-cache' });
+      return res.end(fs.readFileSync(path.join(__dirname, 'public', url.pathname.slice(1))));
+    }
+    if (req.method === 'POST' && ['/api/registro', '/api/login'].includes(url.pathname)) {
+      const ahora = Date.now(), ip = req.socket.remoteAddress;
+      for (const [k, v] of intentos) if (v.hasta <= ahora) intentos.delete(k);
+      const contador = intentos.get(ip) || { n: 0, hasta: ahora + 15 * 60 * 1000 };
+      if (contador.n >= 10 || intentos.size >= 10000 && !intentos.has(ip)) {
+        res.setHeader('Retry-After', '900'); return json(res, 429, { error: 'Demasiados intentos. Espera 15 minutos.' });
+      }
+      contador.n++; intentos.set(ip, contador);
+      const { nombre, clave } = credenciales(await cuerpo(req));
+      let cuenta = usuarios.find(u => u.nombre === nombre);
+      if (url.pathname === '/api/registro') {
+        if (cuenta) return json(res, 409, { error: 'El usuario ya existe' });
+        const sal = crypto.randomBytes(16).toString('hex'), hash = (await hashClave(clave, sal)).toString('hex');
+        // Comprobar otra vez después del hash asíncrono.
+        if (usuarios.some(u => u.nombre === nombre)) return json(res, 409, { error: 'El usuario ya existe' });
+        cuenta = { id: crypto.randomUUID(), nombre, sal, hash };
+        const lista = usuarios.length ? almacen : almacen.map(t => ({ ...t, usuarioId: cuenta.id }));
+        const cuentas = [...usuarios, cuenta]; guardarDisco(lista, cuentas); almacen = lista; usuarios = cuentas;
+      } else {
+        const hash = await hashClave(clave, cuenta?.sal || '00000000000000000000000000000000');
+        if (!cuenta || !crypto.timingSafeEqual(hash, Buffer.from(cuenta.hash, 'hex'))) return json(res, 401, { error: 'Usuario o contraseña incorrectos' });
+      }
+      crearSesion(req, res, cuenta);
+      return json(res, url.pathname === '/api/registro' ? 201 : 200, { id: cuenta.id, nombre: cuenta.nombre });
+    }
+    const actual = sesion(req);
+    if (url.pathname === '/api/sesion') return actual ? json(res, 200, { nombre: usuarios.find(u => u.id === actual.usuarioId).nombre }) : json(res, 401, { error: 'Inicia sesión' });
+    if (url.pathname === '/api/logout' && req.method === 'POST') {
+      if (actual) sesiones.delete(actual.token);
+      res.setHeader('Set-Cookie', 'sesion=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
+      return json(res, 204);
+    }
+    if (url.pathname.startsWith('/api/') && !actual) return json(res, 401, { error: 'Inicia sesión' });
+    const cuerpoTareas = ['POST', 'PATCH'].includes(req.method) && (url.pathname.startsWith('/api/tareas') || url.pathname === '/api/importar') ? await cuerpo(req) : null;
+    // La colección visible y cada escritura pertenecen exclusivamente a esta cuenta.
+    const usuarioId = actual?.usuarioId;
+    let tareas = almacen.filter(t => t.usuarioId === usuarioId).map(({ usuarioId, ...t }) => t);
+    function guardar(lista) {
+      const completa = [...almacen.filter(t => t.usuarioId !== usuarioId), ...lista.map(t => ({ ...t, usuarioId }))];
+      guardarDisco(completa); almacen = completa;
+    }
+
     if (req.method === 'GET' && url.pathname === '/api/respaldo') {
       res.setHeader('Content-Disposition', 'attachment; filename="mis-tareas.json"');
       return json(res, 200, { version: 2, exportado: new Date().toISOString(), tareas });
     }
     if (req.method === 'POST' && url.pathname === '/api/importar') {
-      const b = await cuerpo(req);
+      const b = cuerpoTareas;
       const modo = url.searchParams.get('modo') || 'fusionar';
       if (!['fusionar', 'reemplazar'].includes(modo)) throw fallo('Modo de importación no válido');
       const importadas = convertir(b);
@@ -190,7 +171,7 @@ const servidor = http.createServer(async (req, res) => {
     const id = m[1];
     if (req.method === 'GET' && !id) return json(res, 200, tareas);
     // Leer el cuerpo antes de tomar la copia evita perder escrituras concurrentes.
-    const b = ['POST', 'PATCH'].includes(req.method) ? await cuerpo(req) : null;
+    const b = cuerpoTareas;
     let lista = tareas.slice();
     if (req.method === 'POST' && !id) {
       if (lista.length >= MAX_TAREAS) throw fallo('Máximo 10000 tareas');

@@ -499,13 +499,28 @@
                                                                                                                                                                                                                                             }
                                                                                                                                                                                                                                           }
 </style>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#4052c7">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<style>[hidden]{display:none!important}.account-panel{padding:16px;margin-bottom:18px;border:1px solid var(--line);border-radius:12px}.account-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.account-row>label{flex:1;min-width:180px}</style>
 </head>
 <body>
 <a class="skip" href="#contenido">Saltar a las tareas</a>
 <div class="shell">
 <header><div class="brand"><span class="mark" aria-hidden="true">✓</span><div><h1>Mis tareas</h1><p>Un poco de orden, más espacio para ti.</p></div></div><button id="tema" aria-label="Activar modo oscuro" aria-pressed="false">Modo oscuro</button></header>
 <div id="aviso" class="status" role="status" aria-live="polite" hidden><span id="mensaje"></span><button id="deshacer" hidden>Deshacer</button><button id="cerrarAviso" aria-label="Cerrar aviso">Cerrar</button></div>
-<div class="layout">
+
+<section class="account-panel" aria-label="Cuenta">
+<form id="cuentaForm"><p>El modo local guarda tus cuentas y tareas en este navegador y funciona sin conexión. Las cuentas del servidor son independientes.</p><div class="account-row">
+<label>Almacenamiento<select id="modoCuenta"><option value="local">En este dispositivo (local)</option><option value="servidor">En el servidor</option></select></label>
+<label>Usuario<input id="usuarioCuenta" autocomplete="username" required pattern="[a-zA-Z0-9_-]{3,40}" maxlength="40"></label>
+<label>Contraseña<input id="claveCuenta" type="password" autocomplete="current-password" required minlength="10" maxlength="256"></label>
+<button type="submit">Iniciar sesión</button><button type="submit" id="registrarCuenta">Crear cuenta</button></div></form>
+<div id="cuentaActiva" hidden><p id="identidad"></p><div class="account-row"><button id="salirCuenta">Cerrar sesión</button><button id="carpetaGuardar">Guardar en carpeta del dispositivo</button><button id="carpetaLeer">Importar desde carpeta del dispositivo</button></div>
+<p id="carpetaAyuda" class="hint">Cada acceso requiere tu confirmación y el permiso del navegador. El archivo JSON contiene tus tareas sin cifrar. También puedes exportar/importar un archivo en Respaldos.</p>
+<details id="syncPanel"><summary>Sincronizar con el servidor</summary><p>Fusión manual: los IDs coincidentes toman la versión del servidor. Las eliminaciones no se propagan. Exporta una copia antes de sincronizar. Requiere una cuenta del servidor ya creada.</p><form id="syncForm" class="account-row"><label>Usuario del servidor<input id="syncUsuario" autocomplete="username" required></label><label>Contraseña del servidor<input id="syncClave" type="password" autocomplete="current-password" required></label><button type="submit">Conectar y sincronizar</button></form></details></div>
+</section>
+<div class="layout" id="zonaTareas" hidden>
 <aside class="sidebar" aria-label="Organización"><nav id="vistas" class="nav" aria-label="Vistas de tareas"></nav><section class="category-panel"><h2>Pendientes por categoría</h2><div id="porCategoria"></div></section></aside>
 <main id="contenido" tabindex="-1">
 <section class="stats" aria-label="Resumen de todas tus tareas">
@@ -529,7 +544,7 @@
 <datalist id="etiquetasLista"></datalist>
 <ul id="lista" class="task-list" aria-label="Lista de tareas"></ul>
 <details class="backup"><summary>Resumen por categoría y respaldos</summary><div id="categoriasMovil" aria-label="Pendientes por categoría"></div><p class="hint">Guarda una copia JSON para trasladar o recuperar tus tareas. Máximo 5 MB por respaldo.</p><div class="backup-controls"><button id="exportar">Exportar JSON</button><label>Al importar<select id="modoImportar"><option value="fusionar">Fusionar por ID (gana el respaldo)</option><option value="reemplazar">Reemplazar todas las tareas</option></select></label><button id="importar">Importar JSON</button><input type="file" id="archivo" accept=".json,application/json" hidden><button id="borrarCompletadas" class="danger">Borrar completadas</button></div></details>
-<p class="footer">Los datos se guardan en tu servidor. Semana: lunes a domingo. La racha cuenta días consecutivos con tareas completadas; puede empezar hoy o ayer.</p>
+<p class="footer">Los datos se guardan en el almacenamiento de la cuenta elegida. Semana: lunes a domingo. La racha cuenta días consecutivos con tareas completadas; puede empezar hoy o ayer.</p>
 </main>
 </div>
 </div>
@@ -553,6 +568,8 @@
 </form>
 </dialog>
 <noscript><p>Activa JavaScript para usar esta aplicación.</p></noscript>
+<script src="/task-model.js"></script>
+<script src="/local.js"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -566,7 +583,16 @@ function aviso(texto, error = false, deshacer = null) {
   $('mensaje').textContent = texto; $('aviso').classList.toggle('error', error); $('aviso').hidden = false;
   accionDeshacer = deshacer; $('deshacer').hidden = !deshacer;
 }
+let modoActivo = null, epocaCuenta = 0;
 async function api(ruta, opciones = {}) {
+  if (ruta === '/api/config') return LocalTareas.api(ruta, opciones);
+  if (!modoActivo) throw new Error('Inicia sesión.');
+  const epoca = epocaCuenta;
+  const resultado = await (modoActivo === 'local' ? LocalTareas.api(ruta, opciones) : remoto(ruta, opciones));
+  if (epoca !== epocaCuenta) throw new Error('La cuenta cambió. Repite la operación en la cuenta actual.');
+  return resultado;
+}
+async function remoto(ruta, opciones = {}) {
   let respuesta;
   try { respuesta = await fetch(ruta, { ...opciones, headers: {'Content-Type':'application/json',...opciones.headers} }); }
   catch { throw new Error('No se pudo conectar con el servidor. Tu edición sigue disponible; vuelve a intentarlo.'); }
@@ -734,8 +760,81 @@ async function iniciar() {
   for(const id of ['categoria','fCategoria'])for(const cat of config.categorias){const o=elemento('option','',cat||'Sin categoría');o.value=cat;$(id).append(o);}
   for(const id of ['tipo','fTipo'])for(const tipo of config.tipos){if(id==='fTipo'&&!tipo)continue;const o=elemento('option','',tipo||'Sin tipo');o.value=tipo;$(id).append(o);}
   for(const [valor,nombre] of vistas){const b=boton('',()=>{vista=valor;render();});b.id='vista-'+valor;b.append(elemento('span','',nombre),elemento('span','count','0'));$('vistas').append(b);}
-  await cargar();$('nueva').disabled=false;
+  $('nueva').disabled=false;
 }
+
+let operandoCuenta = false;
+function bloquearCuenta(valor) {
+  operandoCuenta=valor;
+  for(const b of $('cuentaForm').querySelectorAll('button'))b.disabled=valor;
+}
+$('cuentaForm').onsubmit=ejecutar(async e=>{
+  e.preventDefault();if(operandoCuenta)return;bloquearCuenta(true);
+  try {
+    const modo=$('modoCuenta').value, registro=e.submitter?.id==='registrarCuenta';
+    const usuario=$('usuarioCuenta').value,password=$('claveCuenta').value;
+    const cuenta=modo==='local'?await LocalTareas.autenticar(usuario,password,registro):await remoto(registro?'/api/registro':'/api/login',{method:'POST',body:JSON.stringify({usuario,password})});
+    epocaCuenta++;modoActivo=modo;
+    await cargar();
+    $('cuentaForm').hidden=true;$('cuentaActiva').hidden=false;$('zonaTareas').hidden=false;
+    $('identidad').textContent=cuenta.nombre+' · '+(modo==='local'?'En este dispositivo':'Servidor');
+    $('syncPanel').hidden=modo!=='local';
+    aviso('Sesión iniciada.');
+  } finally {$('claveCuenta').value='';bloquearCuenta(false);}
+});
+$('salirCuenta').onclick=ejecutar(async()=>{
+  if(!confirm('¿Cerrar la sesión de esta cuenta?'))return;
+  if(modoActivo==='servidor')await remoto('/api/logout',{method:'POST'});
+  else await remoto('/api/logout',{method:'POST'}).catch(()=>{});
+  epocaCuenta++;LocalTareas.salir();modoActivo=null;tareas=[];accionDeshacer=null;render();
+  $('dialogo').close();$('editor').reset();subBorrador=[];editando=null;sucio=false;
+  $('cuentaForm').hidden=false;$('cuentaActiva').hidden=true;$('zonaTareas').hidden=true;$('aviso').hidden=true;
+  $('syncClave').value='';$('archivo').value='';
+});
+async function carpeta(lectura) {
+  const epoca = epocaCuenta;
+  if(typeof window.showDirectoryPicker !== 'function') {
+    aviso('Este navegador no admite carpetas. Usa Exportar JSON o Importar JSON en Respaldos.');
+    document.querySelector('details.backup').open=true;return;
+  }
+  if(!confirm(lectura?'¿Permitir elegir y leer una carpeta para importar mis-tareas.json? Después se confirmará la importación.':'¿Permitir elegir una carpeta y crear o reemplazar mis-tareas.json con las tareas de esta cuenta, sin cifrar?'))return;
+  try {
+    const modo=lectura?'read':'readwrite';
+    const carpeta=await window.showDirectoryPicker({mode:modo});
+    if(await carpeta.requestPermission({mode:modo})!=='granted')throw new Error('No se concedió permiso para la carpeta.');
+    if(epoca!==epocaCuenta)throw new Error('La cuenta cambió. Vuelve a elegir la carpeta.');
+    if(lectura){
+      const archivo=await (await carpeta.getFileHandle('mis-tareas.json')).getFile();
+      if(archivo.size>5*1024*1024)throw new Error('El respaldo supera 5 MB.');
+      const datos=JSON.parse((await archivo.text()).replace(/^\uFEFF/,''));
+      if(epoca!==epocaCuenta)throw new Error('La cuenta cambió. Vuelve a importar el archivo.');
+      if(!confirm('¿Fusionar el archivo de esta carpeta con la cuenta actual? Los IDs coincidentes tomarán la versión del archivo.'))return;
+      await api('/api/importar',{method:'POST',body:JSON.stringify(datos)});await cargar();aviso('Archivo importado.');
+    } else {
+      const datos=await api('/api/respaldo');
+      const archivo=await carpeta.getFileHandle('mis-tareas.json',{create:true}), escritura=await archivo.createWritable();
+      try{await escritura.write(JSON.stringify(datos,null,2));await escritura.close();}catch(e){await escritura.abort().catch(()=>{});throw e;}
+      aviso('Copia guardada en la carpeta elegida.');
+    }
+  }catch(e){if(e.name!=='AbortError')throw e;}
+}
+$('carpetaGuardar').onclick=ejecutar(()=>carpeta(false));
+$('carpetaLeer').onclick=ejecutar(()=>carpeta(true));
+$('syncForm').onsubmit=ejecutar(async e=>{
+  e.preventDefault();if(modoActivo!=='local')return;
+  if(!confirm('¿Fusionar las tareas de esta cuenta local con esta cuenta del servidor? En conflictos gana el servidor; no se propagan borrados.'))return;
+  const boton=e.submitter;boton.disabled=true;$('salirCuenta').disabled=true;
+  try{
+    await remoto('/api/login',{method:'POST',body:JSON.stringify({usuario:$('syncUsuario').value,password:$('syncClave').value})});
+    const respaldo=await remoto('/api/respaldo');
+    // Validar/guardar primero en el dispositivo. Si falla la subida se puede reintentar.
+    await LocalTareas.api('/api/importar',{method:'POST',body:JSON.stringify(respaldo)});
+    await remoto('/api/importar',{method:'POST',body:JSON.stringify(await LocalTareas.api('/api/respaldo'))});
+    await cargar();aviso('Sincronización completada.');
+  }finally{$('syncClave').value='';boton.disabled=false;$('salirCuenta').disabled=false;}
+});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>aviso('No se pudo preparar el modo sin conexión. Reintenta con HTTPS o localhost.',true));
+
 iniciar().catch(e=>{aviso(e.message+' Recarga la página para reintentar.',true);$('contador').textContent='No se pudieron cargar las tareas.';});
 </script>
 </body>

@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.0.0] - Sin publicar - 2026-11-01
+
+### Agregado
+- Registro y login por cuenta; scrypt con sal aleatoria, comparación timingSafeEqual, cookies HttpOnly/SameSite=Strict, caducidad y logout; límite de intentos por IP y de hashes simultáneos.
+- Aislamiento por usuario en todas las operaciones de tareas, respaldos e importación; 401 sin sesión. Migración de tareas sin propietario a la primera cuenta creada.
+- PWA instalable con manifest, service worker que almacena solo el shell e iconos originales SVG y PNG de 192/512 píxeles, sin dependencias.
+- Modo local sin conexión con cuentas PBKDF2-SHA256 mediante Web Crypto e IndexedDB separado por cuenta, conservando validaciones y recurrencias.
+- Copia e importación manual en carpeta con confirmación y requestPermission en cada acceso; alternativa exportar/importar JSON en navegadores incompatibles.
+- Sincronización manual por fusión con una cuenta del servidor: gana el servidor en conflictos; sin propagación de borrados. Limitaciones documentadas en README y en la interfaz.
+- Pruebas HTTP de cuentas, privacidad y recursos PWA; instrucciones de instalación en celular/PC y privacidad de datos locales.
+
+### Cambiado
+- Reglas de tareas compartidas entre Node.js y navegador; almacenamiento atómico de cuentas y tareas en un único archivo privado.
+- Healthcheck Docker usa la configuración pública. Exclusiones de Git y Docker ampliadas para datos y archivos de entorno.
+- Sin servicios pagados, dependencias npm adicionales ni commits en esta fase.
+
 ## [2.0.0] - Sin publicar - 2026-11-01
 
 ### Agregado

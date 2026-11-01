@@ -2,6 +2,11 @@
 node_modules
 *.log
 tareas.json
+tareas.json.*
+.env
+.env.*
+data
+backups
 tareas-render-export.json
 screenshot.png
 render.yaml

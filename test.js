@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const vm = require('node:vm');
+const crypto = require('node:crypto');
 const { Worker } = require('node:worker_threads');
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'mis-tareas-test-'));
 const procesos = new Set();
@@ -28,7 +29,12 @@ async function arrancar(dir) {
     hijo.once('error', e => { clearTimeout(timer); reject(e); });
     hijo.once('exit', code => { clearTimeout(timer); reject(new Error(`El servidor salió (${code}): ${errores}`)); });
   });
-  return { hijo, base: `http://127.0.0.1:${puerto}` };
+  const servidor = { hijo, base: `http://127.0.0.1:${puerto}` };
+  let respuesta = await fetch(servidor.base + '/api/registro', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({usuario:'pruebas', password:'clave-ficticia-de-pruebas'}) });
+  if(respuesta.status === 409) respuesta = await fetch(servidor.base + '/api/login', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({usuario:'pruebas',password:'clave-ficticia-de-pruebas'}) });
+  assert.ok([200,201].includes(respuesta.status));
+  servidor.cookie=respuesta.headers.get('set-cookie').split(';')[0];await respuesta.text();
+  return servidor;
 }
 async function detener(servidor) {
   const hijo = servidor.hijo;
@@ -37,7 +43,7 @@ async function detener(servidor) {
 }
 async function peticion(s, ruta, metodo = 'GET', datos, status = 200) {
   const res = await fetch(s.base + ruta, {
-    method: metodo, headers: { 'Content-Type': 'application/json' },
+    method: metodo, headers: { 'Content-Type': 'application/json', Cookie: s.cookie || '' },
     body: datos === undefined ? undefined : JSON.stringify(datos), signal: AbortSignal.timeout(10000)
   });
   const texto = await res.text();
@@ -45,6 +51,30 @@ async function peticion(s, ruta, metodo = 'GET', datos, status = 200) {
   return texto ? JSON.parse(texto) : null;
 }
 async function pruebas() {
+  const contexto = vm.createContext({ crypto: crypto.webcrypto, URL, location: { origin: 'http://localhost' } });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'public/task-model.js'), 'utf8'), contexto);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'public/local.js'), 'utf8'), contexto);
+  const local = vm.runInContext(`(() => {
+    const cambiar = LocalTareas.cambiar;
+    let resultado = cambiar([], '/api/tareas', 'POST', { texto: 'Repetición local', vence: '2027-01-31', recurrencia: 'mensual', subtareas: [{ texto: 'Paso', hecha: true }] });
+    const id = resultado.respuesta.id;
+    resultado = cambiar(resultado.lista, '/api/tareas/' + id, 'PATCH', { hecha: true });
+    const siguiente = resultado.lista.find(t => t.id === resultado.respuesta.siguienteId);
+    const vence = siguiente.vence, paso = siguiente.subtareas[0].hecha;
+    resultado = cambiar(resultado.lista, '/api/tareas/' + siguiente.id, 'PATCH', { hecha: true });
+    const marzo = resultado.lista.find(t => t.id === resultado.respuesta.siguienteId).vence;
+    resultado = cambiar(resultado.lista, '/api/tareas/' + id, 'PATCH', { hecha: false });
+    resultado = cambiar(resultado.lista, '/api/tareas/' + id, 'PATCH', { hecha: true });
+    const cantidad = resultado.lista.length;
+    let invalida = false;
+    try { cambiar(resultado.lista, '/api/tareas', 'POST', { texto: 'Inválida', vence: '2027-02-29' }); } catch { invalida = true; }
+    resultado = cambiar(resultado.lista, '/api/importar?modo=fusionar', 'POST', { version: 2, tareas: [{ id, texto: 'Restaurada' }] });
+    const restaurada = resultado.lista.find(t => t.id === id).texto;
+    resultado = cambiar(resultado.lista, '/api/tareas/' + id, 'DELETE', {});
+    return { vence, paso, marzo, cantidad, invalida, restaurada, restantes: resultado.lista.length };
+  })()`, contexto);
+  assert.deepEqual(JSON.parse(JSON.stringify(local)), { vence: '2027-02-28', paso: false, marzo: '2027-03-31', cantidad: 3, invalida: true, restaurada: 'Restaurada', restantes: 2 });
+  correcto('Reglas locales: recurrencia, fin de mes, checklist, validación, fusión y borrado');
   const dir = path.join(raiz, 'principal');
   let s = await arrancar(dir);
   const html = await (await fetch(s.base + '/')).text();
@@ -54,6 +84,48 @@ async function pruebas() {
   const config = await peticion(s, '/api/config');
   assert.deepEqual(config.categorias, ['', 'Prepa', 'Proyectos personales', 'Aprendizaje', 'Trabajo', 'Personal', 'Casa', 'Salud', 'Compras']);
   assert.deepEqual(await peticion(s, '/api/tareas'), []);
+
+  for(const ruta of ['/manifest.json','/sw.js','/task-model.js','/local.js','/icon.svg','/icon-192.png','/icon-512.png']) {
+    const r=await fetch(s.base+ruta);assert.equal(r.status,200);const contenido=await r.text();
+    if(ruta.endsWith('.js'))new vm.Script(contenido);
+    if(ruta==='/manifest.json'){const m=JSON.parse(contenido);assert.equal(m.display,'standalone');assert.ok(m.icons.some(i=>i.sizes==='512x512'));}
+  }
+  const anon={...s,cookie:''};
+  for(const ruta of ['/api/tareas','/api/tareas/ajena','/api/respaldo'])await peticion(anon,ruta,'GET',undefined,401);
+  for(const metodo of ['POST','PATCH','DELETE'])await peticion(anon,'/api/tareas/ajena',metodo,{},401);
+  await peticion(anon,'/api/importar','POST',[],401);
+  await peticion(anon,'/api/login','POST',{usuario:'pruebas',password:'contraseña-incorrecta'},401);
+  await peticion(anon,'/api/registro','POST',{usuario:'pruebas',password:'otra-clave-ficticia'},409);
+  const registro=await fetch(s.base+'/api/registro',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:'segunda',password:'segunda-clave-ficticia'})});
+  assert.equal(registro.status,201);const cookie=registro.headers.get('set-cookie');
+  assert.match(cookie,/HttpOnly/);assert.match(cookie,/SameSite=Strict/);assert.match(cookie,/sesion=[a-f0-9]{64}/);
+  assert.equal((await registro.json()).hash,undefined);
+  const segunda={...s,cookie:cookie.split(';')[0]};
+  const privada=await peticion(s,'/api/tareas','POST',{texto:'Tarea privada'},201);
+  assert.deepEqual(await peticion(segunda,'/api/tareas'),[]);
+  for(const metodo of ['GET','PATCH','DELETE'])await peticion(segunda,'/api/tareas/'+privada.id,metodo,metodo==='PATCH'?{texto:'Intrusión'}:undefined,404);
+  await peticion(segunda,'/api/importar?modo=reemplazar','POST',{version:2,tareas:[{...privada,texto:'Propia',usuarioId:'falso'}]});
+  await peticion(segunda,'/api/tareas?hechas=1','DELETE',undefined,204);
+  assert.equal((await peticion(s,'/api/tareas/'+privada.id)).texto,'Tarea privada');
+  assert.equal((await peticion(segunda,'/api/respaldo')).tareas.length,1);
+  await peticion(segunda,'/api/importar?modo=reemplazar','POST',[]);
+  assert.equal((await peticion(s,'/api/tareas')).length,1);
+  await peticion(s,'/api/tareas/'+privada.id,'DELETE',undefined,204);
+  const disco=JSON.parse(fs.readFileSync(path.join(dir,'tareas.json'),'utf8'));
+  for(const u of disco.usuarios){assert.match(u.hash,/^[a-f0-9]{128}$/);assert.match(u.sal,/^[a-f0-9]{32}$/);assert.ok(!u.hash.includes('clave'));assert.equal(u.password,undefined);}
+  assert.ok(!JSON.stringify(disco).includes('clave-ficticia'));
+  assert.notEqual(disco.usuarios[0].sal,disco.usuarios[1].sal);
+  await peticion(segunda,'/api/logout','POST',undefined,204);
+  await peticion(segunda,'/api/tareas','GET',undefined,401);
+  await peticion(anon,'/api/login','POST',{usuario:'segunda',password:'segunda-clave-ficticia'});
+  const limite=await fetch(s.base+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:'nadie',password:'clave-incorrecta'})});
+  await limite.text();
+  // Esta instancia ya consumió varios intentos: llegar al bloqueo en no más de diez.
+  let status=limite.status;
+  for(let i=0;i<10&&status!==429;i++){const r=await fetch(s.base+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:'nadie',password:'clave-incorrecta'})});status=r.status;await r.text();}
+  assert.equal(status,429);
+  correcto('Cuentas, hash con sal, cookies, cierre de sesión, aislamiento completo, 401, límite de intentos y PWA');
+
   const t = await peticion(s, '/api/tareas', 'POST', {
     texto: '  Estudiar álgebra  ', categoria: 'Prepa', materia: 'Matemáticas', tipo: 'examen',
     notas: 'Instrucciones largas\n' + 'Repasar. '.repeat(800), etiquetas: ['repaso', 'equipo', 'repaso'],
@@ -96,9 +168,9 @@ async function pruebas() {
     await peticion(s, '/api/tareas/' + t.id, 'PATCH', cambios, 400);
     assert.deepEqual(await peticion(s, '/api/tareas/' + t.id), antes);
   }
-  const malJSON = await fetch(s.base + '/api/tareas', { method: 'POST', body: '{' });
+  const malJSON = await fetch(s.base + '/api/tareas', { method: 'POST', headers:{Cookie:s.cookie}, body: '{' });
   assert.equal(malJSON.status, 400); await malJSON.text();
-  const grande = await fetch(s.base + '/api/tareas', { method: 'POST', body: 'x'.repeat(5 * 1024 * 1024 + 1) });
+  const grande = await fetch(s.base + '/api/tareas', { method: 'POST', headers:{Cookie:s.cookie}, body: 'x'.repeat(5 * 1024 * 1024 + 1) });
   assert.equal(grande.status, 413); await grande.text();
   assert.equal((await peticion(s, '/api/tareas')).length, 1);
   correcto('Validaciones 400, JSON inválido, límite 413 y cambios atómicos');
@@ -158,7 +230,7 @@ async function pruebas() {
   fs.mkdirSync(path.join(dir, 'tareas.json.tmp'));
   await peticion(s, '/api/tareas/' + t.id, 'PATCH', { texto: 'No debe persistirse' }, 500);
   assert.deepEqual(await peticion(s, '/api/tareas'), guardadas);
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'tareas.json'), 'utf8')).tareas, guardadas);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'tareas.json'), 'utf8')).tareas.map(({usuarioId,...t})=>t), guardadas);
   fs.rmdirSync(path.join(dir, 'tareas.json.tmp'));
   const almacenamientoExcesivo = Array.from({ length: 260 }, () => ({ texto: 'Nota', notas: 'x'.repeat(20000) }));
   assert.ok(Buffer.byteLength(JSON.stringify(almacenamientoExcesivo)) < 5 * 1024 * 1024);
@@ -210,6 +282,27 @@ async function pruebas() {
     await detener(viejoServidor);
   }
   correcto('Migración automática de listas antiguas y versión 1, sin fechas inventadas ni pérdida de categorías');
+
+  const compartidoDir = path.join(raiz, 'ids-compartidos');
+  let compartido = await arrancar(compartidoDir);
+  const originalCuenta = [{ id: 'mismo-id', texto: 'Solo primera' }];
+  await peticion(compartido, '/api/importar', 'POST', originalCuenta);
+  const registroDos = await fetch(compartido.base + '/api/registro', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ usuario: 'otrapersona', password: 'clave-ficticia-segunda' }) });
+  assert.equal(registroDos.status, 201);
+  const clienteDos = { ...compartido, cookie: registroDos.headers.get('set-cookie').split(';')[0] };
+  await registroDos.text();
+  assert.deepEqual(await peticion(clienteDos, '/api/tareas'), []);
+  await peticion(clienteDos, '/api/importar', 'POST', [{ id: 'mismo-id', texto: 'Solo segunda' }]);
+  await detener(compartido); compartido = await arrancar(compartidoDir);
+  assert.equal((await peticion(compartido, '/api/tareas/mismo-id')).texto, 'Solo primera');
+  const loginDos = await fetch(compartido.base + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ usuario: 'otrapersona', password: 'clave-ficticia-segunda' }) });
+  assert.equal(loginDos.status, 200);
+  const segundaReiniciada = { ...compartido, cookie: loginDos.headers.get('set-cookie').split(';')[0] };
+  await loginDos.text();
+  assert.equal((await peticion(segundaReiniciada, '/api/tareas/mismo-id')).texto, 'Solo segunda');
+  assert.equal(fs.readdirSync(compartidoDir).filter(x => x.endsWith('.bak')).length, 0);
+  await detener(compartido);
+  correcto('IDs compartidos entre cuentas conservan aislamiento y datos después de reiniciar');
 
   const corruptoDir = path.join(raiz, 'corrupto'); fs.mkdirSync(corruptoDir);
   fs.writeFileSync(path.join(corruptoDir, 'tareas.json'), '{no es JSON');

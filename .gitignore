@@ -5,3 +5,8 @@ tareas.json
 tareas.json.tmp
 tareas.json.migracion-*.bak
 tareas-render-export.json
+*.local.json
+.env
+.env.*
+data/
+backups/
