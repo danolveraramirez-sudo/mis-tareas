@@ -2,4 +2,6 @@ server.log
 tunnel.log
 node_modules/
 tareas.json
+tareas.json.tmp
+tareas.json.migracion-*.bak
 tareas-render-export.json

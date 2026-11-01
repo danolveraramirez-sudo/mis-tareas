@@ -1,8 +1,8 @@
 {
   "name": "mis-tareas",
-  "version": "1.0.0",
-  "description": "App básica de lista de tareas",
+  "version": "2.0.0",
+  "description": "Sistema personal de tareas en español, sin dependencias",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
+  "scripts": { "start": "node server.js", "test": "node test.js" },
   "engines": { "node": ">=18" }
 }

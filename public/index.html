@@ -3,1315 +3,740 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mis tareas</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%236c5ce7'/><path d='M9 16.5l4.5 4.5L23 11.5' stroke='%23ffffff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%236c5ce7'/><path d='M9 16.5l4.5 4.5L23 11.5' stroke='%23ffffff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<meta name="color-scheme" content="light dark">
+<title>Mis tareas · Tu espacio personal</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234d5fdb'/%3E%3Cpath d='m8 16 5 5 11-11' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
 <style>
-  :root {
-    --bg:#f4f5fa;
-    --grad-a:#e9e6ff;
-    --grad-b:#e3f4ff;
-    --card:#ffffff;
-    --text:#1f2333;
-    --muted:#7a8095;
-    --accent:#6c5ce7;
-    --accent2:#a29bfe;
-    --danger:#e5534b;
-    --danger-bg:#fdecea;
-    --line:#eceef4;
-    --input-bg:#ffffff;
-    --shadow:0 20px 50px rgba(60,50,140,.12);
-    --icon-bg:#f1f0fb;
-    --aviso-bg:#1f2333;
-    --aviso-text:#ffffff;
-    --aviso-btn-bg:rgba(255,255,255,.18);
-    --aviso-error-bg:#b42318;
-    color-scheme: light;
-  }
-  [data-theme="dark"] {
-    --bg:#0f1117;
-    --grad-a:#1a1633;
-    --grad-b:#101f2e;
-    --card:#1a1d27;
-    --text:#eceef6;
-    --muted:#9aa0b5;
-    --accent:#8b7bff;
-    --accent2:#b3aaff;
-    --danger:#ff6b61;
-    --danger-bg:#3a2220;
-    --line:#2a2e3c;
-    --input-bg:#12141c;
-    --shadow:0 20px 50px rgba(0,0,0,.45);
-    --icon-bg:#262a38;
-    --aviso-bg:#f4f5fa;
-    --aviso-text:#12141c;
-    --aviso-btn-bg:#6c5ce7;
-    --aviso-error-bg:#b42318;
-    color-scheme: dark;
-  }
-  * { box-sizing: border-box; }
-  html {
-    min-height:100%;
-    background-color: var(--bg);
-    background-image: linear-gradient(135deg, var(--grad-a) 0%, var(--bg) 50%, var(--grad-b) 100%);
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
-    background-attachment: fixed;
-  }
-  body {
-    margin:0;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    color: var(--text);
-    display:flex;
-    justify-content:center;
-    align-items:flex-start;
-    padding:40px 16px;
-    min-height:100%;
-    transition: color .25s;
-  }
-  .card {
-    position:relative;
-    width:100%;
-    max-width:640px;
-    background:var(--card);
-    border-radius:22px;
-    padding:32px;
-    box-shadow:var(--shadow);
-    transition: background-color .25s, box-shadow .25s;
-  }
-  .tema {
-    position:absolute;
-    top:20px;
-    right:20px;
-    width:44px;
-    height:44px;
-    border:0;
-    border-radius:50%;
-    background:var(--icon-bg);
-    color:var(--text);
-    font-size:20px;
-    line-height:1;
-    cursor:pointer;
-    display:grid;
-    place-items:center;
-    transition: background-color .2s, transform .15s;
-  }
-  .tema:hover { transform: scale(1.08); }
-  .tema:active { transform: scale(.95); }
-  header { padding-right:56px; }
-  h1 { margin:0 0 4px; font-size:28px; letter-spacing:-.02em; }
-  .sub { margin:0 0 24px; color:var(--muted); font-size:15px; }
-  .stats-panel { margin:-8px 0 16px; }
-  .stats {
-    display:grid;
-    grid-template-columns:repeat(auto-fit, minmax(88px, 1fr));
-    gap:10px;
-  }
-  .stat {
-    min-width:0;
-    display:flex;
-    flex-direction:column;
-    gap:3px;
-    padding:10px 12px;
-    background:var(--icon-bg);
-    border:1px solid var(--line);
-    border-radius:14px;
-    transition:background-color .25s, border-color .25s;
-  }
-  .stat-valor {
-    font-size:22px;
-    font-weight:700;
-    line-height:1.1;
-    letter-spacing:-.02em;
-  }
-  .stat-label {
-    font-size:12px;
-    font-weight:600;
-    color:var(--muted);
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-  }
-  .stat-barra {
-    margin-top:4px;
-    height:6px;
-    border-radius:999px;
-    background:var(--line);
-    overflow:hidden;
-  }
-  .stat-barra span {
-    display:block;
-    height:100%;
-    width:0;
-    border-radius:999px;
-    background:linear-gradient(135deg,var(--accent),var(--accent2));
-    transition:width .4s ease;
-  }
-  .stats-aviso {
-    margin:10px 0 0;
-    padding:6px 10px;
-    border:1px solid var(--danger);
-    border-radius:10px;
-    background:var(--danger-bg);
-    color:var(--danger);
-    font-size:13px;
-    font-weight:600;
-  }
-  form { display:flex; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
-  .form-row { display:flex; gap:10px; flex:1 1 100%; flex-wrap:wrap; }
-  input[type=text] {
-    flex:2 1 200px;
-    min-width:0;
-    padding:14px 16px;
-    border:1.5px solid var(--line);
-    border-radius:14px;
-    background:var(--input-bg);
-    color:var(--text);
-    font-size:16px;
-    font-family:inherit;
-    outline:none;
-    transition:border-color .2s, background-color .2s;
-  }
-  input[type=text]::placeholder { color:var(--muted); }
-  input[type=text]:focus { border-color:var(--accent2); }
-  button.add {
-    padding:0 22px;
-    min-height:48px;
-    border:0;
-    border-radius:14px;
-    background:linear-gradient(135deg,var(--accent),var(--accent2));
-    color:#fff;
-    font-weight:600;
-    font-size:15px;
-    font-family:inherit;
-    cursor:pointer;
-    transition:filter .2s, transform .15s;
-  }
-  button.add:hover { filter:brightness(1.07); }
-  button.add:active { transform:scale(.98); }
-  select.cat-nueva {
-    flex:0 0 auto;
-    min-width:0;
-    padding:0 10px;
-    min-height:48px;
-    border:1.5px solid var(--line);
-    border-radius:14px;
-    background:var(--input-bg);
-    color:var(--text);
-    font-size:14px;
-    font-family:inherit;
-    outline:none;
-    cursor:pointer;
-    transition:border-color .2s, background-color .2s;
-  }
-  select.cat-nueva:focus { border-color:var(--accent2); }
-  select.prior-nueva {
-    flex:0 1 110px;
-    min-width:0;
-    padding:0 10px;
-    min-height:48px;
-    border:1.5px solid var(--line);
-    border-radius:14px;
-    background:var(--input-bg);
-    color:var(--text);
-    font-size:14px;
-    font-family:inherit;
-    outline:none;
-    cursor:pointer;
-    transition:border-color .2s, background-color .2s;
-  }
-  select.prior-nueva:focus { border-color:var(--accent2); }
-  input[type=date] {
-    flex:0 1 150px;
-    min-width:0;
-    padding:0 10px;
-    min-height:48px;
-    border:1.5px solid var(--line);
-    border-radius:14px;
-    background:var(--input-bg);
-    color:var(--text);
-    font-size:14px;
-    font-family:inherit;
-    outline:none;
-    transition:border-color .2s, background-color .2s;
-  }
-  input[type=date]:focus { border-color:var(--accent2); }
-  .barra {
-    display:flex;
-    flex-wrap:wrap;
-    align-items:center;
-    gap:10px;
-    margin-bottom:12px;
-  }
-  .campo-buscar {
-    position:relative;
-    flex:1 1 210px;
-    min-width:0;
-    display:flex;
-    align-items:center;
-  }
-  .campo-buscar .icono-buscar {
-    position:absolute;
-    left:12px;
-    font-size:14px;
-    line-height:1;
-    pointer-events:none;
-    opacity:.75;
-  }
-  .campo-buscar input {
-    width:100%;
-    min-width:0;
-    padding:10px 12px 10px 34px;
-    border:1.5px solid var(--line);
-    border-radius:999px;
-    background:var(--input-bg);
-    color:var(--text);
-    font-size:14px;
-    font-family:inherit;
-    outline:none;
-    -webkit-appearance:none;
-    appearance:none;
-    transition:border-color .2s, background-color .2s;
-  }
-  .campo-buscar input::placeholder { color:var(--muted); }
-  .campo-buscar input:focus { border-color:var(--accent2); }
-  .segmentado {
-    display:flex;
-    flex:0 1 auto;
-    gap:4px;
-    padding:4px;
-    background:var(--icon-bg);
-    border-radius:999px;
-  }
-  .seg-btn {
-    border:0;
-    background:none;
-    color:var(--muted);
-    font-size:13px;
-    font-weight:600;
-    font-family:inherit;
-    padding:7px 14px;
-    border-radius:999px;
-    cursor:pointer;
-    white-space:nowrap;
-    line-height:1.3;
-    transition:background-color .2s, color .2s, box-shadow .15s, transform .1s;
-  }
-  .seg-btn:hover { color:var(--text); }
-  .seg-btn.activo {
-    background:linear-gradient(135deg,var(--accent),var(--accent2));
-    color:#fff;
-    box-shadow:0 2px 6px rgba(108,92,231,.35);
-  }
-  .seg-btn.activo:hover { color:#fff; }
-  .filtros { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
-  .chip {
-    border:1px solid var(--line);
-    background:var(--icon-bg);
-    color:var(--muted);
-    padding:6px 13px;
-    border-radius:999px;
-    font-size:13px;
-    font-weight:600;
-    font-family:inherit;
-    cursor:pointer;
-    line-height:1.3;
-    transition:box-shadow .15s, transform .1s, background-color .2s, color .2s;
-  }
-  .chip:hover { transform:translateY(-1px); }
-  .chip.activo { box-shadow:0 0 0 2px var(--accent); background:var(--accent); color:#fff; border-color:transparent; }
-  .pill {
-    display:inline-flex;
-    align-items:center;
-    max-width:120px;
-    padding:3px 10px;
-    border-radius:999px;
-    font-size:12px;
-    font-weight:700;
-    font-family:inherit;
-    line-height:1.4;
-    cursor:pointer;
-    flex-shrink:0;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    transition:transform .1s;
-  }
-  .pill:hover { transform:scale(1.05); }
-  .pill-add {
-    border:1px dashed var(--line);
-    background:none;
-    color:var(--muted);
-    font-size:14px;
-    line-height:1;
-    padding:5px 8px;
-    border-radius:999px;
-    cursor:pointer;
-    flex-shrink:0;
-    transition:color .2s, border-color .2s;
-  }
-  .pill-add:hover { color:var(--accent); border-color:var(--accent2); }
-  select.cat-sel {
-    flex-shrink:0;
-    max-width:150px;
-    padding:4px 8px;
-    border:1.5px solid var(--accent2);
-    border-radius:999px;
-    background:var(--input-bg);
-    color:var(--text);
-    font-size:13px;
-    font-family:inherit;
-    font-weight:600;
-    outline:none;
-    cursor:pointer;
-  }
-  ul { list-style:none; margin:0; padding:0; }
-  li {
-    display:flex;
-    align-items:center;
-    gap:14px;
-    padding:14px 6px;
-    border-bottom:1px solid var(--line);
-  }
-  li:last-child { border-bottom:0; }
-  .check {
-    width:26px;
-    height:26px;
-    border-radius:50%;
-    border:2px solid var(--accent2);
-    background:none;
-    cursor:pointer;
-    display:grid;
-    place-items:center;
-    color:#fff;
-    font-size:14px;
-    flex-shrink:0;
-    padding:0;
-    transition:background-color .2s, border-color .2s;
-  }
-  li.hecha .check { background:var(--accent); border-color:var(--accent); }
-  .texto { flex:1; font-size:16px; word-break:break-word; }
-  li.hecha .texto { text-decoration:line-through; color:var(--muted); }
-  .del {
-    border:0;
-    background:none;
-    color:var(--muted);
-    font-size:20px;
-    line-height:1;
-    cursor:pointer;
-    border-radius:10px;
-    padding:6px 10px;
-    flex-shrink:0;
-    transition:color .2s, background-color .2s;
-  }
-  .del:hover { color:var(--danger); background:var(--danger-bg); }
-  .vacio {
-    display:block;
-    text-align:center;
-    color:var(--muted);
-    padding:24px 0;
-    font-size:15px;
-    border-bottom:0;
-    transition:background-color .25s, color .25s;
-  }
-  .estado-vacio {
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:6px;
-    padding:36px 16px;
-  }
-  .vacio-icono { font-size:52px; line-height:1; }
-  .vacio-titulo { font-size:18px; font-weight:700; color:var(--text); transition:color .25s; }
-  .vacio-texto { font-size:14px; max-width:300px; }
-  .vacio-btn {
-    margin-top:12px;
-    border:0;
-    border-radius:999px;
-    padding:10px 18px;
-    background:linear-gradient(135deg,var(--accent),var(--accent2));
-    color:#fff;
-    font-size:14px;
-    font-weight:600;
-    font-family:inherit;
-    cursor:pointer;
-    transition:filter .2s, transform .15s;
-  }
-  .vacio-btn:hover { filter:brightness(1.07); }
-  .vacio-btn:active { transform:scale(.97); }
-  ul > li:not(.vacio) { transition:background-color .2s ease, border-color .2s ease; }
-  ul > li:not(.vacio):hover { background:var(--icon-bg); }
-  @keyframes tareaEntra {
-    from { opacity:0; transform:translateY(-8px); }
-    to { opacity:1; transform:translateY(0); }
-  }
-  li.nueva { animation:tareaEntra .28s ease both; }
-  @keyframes tareaSale {
-    from { opacity:1; transform:translateX(0); max-height:140px; }
-    to {
-      opacity:0;
-      transform:translateX(28px);
-      max-height:0;
-      padding-top:0;
-      padding-bottom:0;
-      border-bottom-color:transparent;
-    }
-  }
-  li.saliendo { animation:tareaSale .2s ease forwards; overflow:hidden; pointer-events:none; }
-  @keyframes popCheck {
-    0% { transform:scale(1); }
-    45% { transform:scale(1.35); }
-    100% { transform:scale(1); }
-  }
-  .check.pop { animation:popCheck .25s ease; }
-  footer {
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:12px;
-    margin-top:18px;
-    padding-top:14px;
-    border-top:1px solid var(--line);
-    font-size:14px;
-    color:var(--muted);
-    flex-wrap:wrap;
-  }
-  footer button {
-    border:0;
-    background:none;
-    color:var(--muted);
-    cursor:pointer;
-    font-size:14px;
-    font-family:inherit;
-    padding:10px 12px;
-    border-radius:10px;
-    min-height:40px;
-    transition:color .2s, background-color .2s;
-  }
-  footer button:hover { color:var(--danger); background:var(--danger-bg); }
-  .aviso {
-    position:fixed;
-    left:50%;
-    bottom:16px;
-    transform:translateX(-50%);
-    z-index:10;
-    display:flex;
-    align-items:center;
-    gap:10px;
-    width:max-content;
-    max-width:calc(100vw - 24px);
-    padding:8px 8px 8px 14px;
-    border-radius:12px;
-    background:var(--aviso-bg);
-    color:var(--aviso-text);
-    font-size:14px;
-    font-weight:600;
-    box-shadow:0 8px 24px rgba(0,0,0,.35);
-  }
-  .aviso[hidden] { display:none; }
-  .aviso.error { background:var(--aviso-error-bg); color:#fff; padding:10px 14px; }
-  /* Con botón Deshacer: siempre en una sola línea */
-  .aviso.con-accion #avisoTexto { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
-  .aviso button {
-    flex-shrink:0;
-    white-space:nowrap;
-    border:0;
-    border-radius:8px;
-    padding:6px 12px;
-    background:var(--aviso-btn-bg);
-    color:#fff;
-    font-weight:700;
-    font-size:14px;
-    font-family:inherit;
-    cursor:pointer;
-  }
-  @media (max-width:520px) {
-    body { padding:16px 12px; }
-    .card { padding:22px 18px; border-radius:18px; }
-    h1 { font-size:24px; }
-    .stat { padding:8px 10px; }
-    .stat-valor { font-size:19px; }
-    .tema { top:16px; right:16px; }
-    form { flex-wrap:wrap; }
-    select.cat-nueva, select.prior-nueva, input[type=date] { flex:1 1 140px; }
-    button.add { flex:1 1 100%; }
-    .barra { gap:8px; }
-    .campo-buscar { flex:1 1 100%; }
-    .segmentado { flex:1 1 100%; }
-    .seg-btn { flex:1 1 0; text-align:center; padding:9px 10px; }
-    .check { width:40px; height:40px; flex:0 0 auto; }
-    li > span[style*="width:6px"] { flex:0 0 auto; }
-    .del { min-width:36px; min-height:36px; padding:4px 6px; font-size:18px; display:grid; place-items:center; flex:0 0 auto; }
-    li { padding:10px 2px; gap:8px; flex-wrap:wrap; align-items:flex-start; }
-    .texto { flex:1 1 0; min-width:0; }
-    li > .meta { order:5; flex:1 1 100%; margin-left:52px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration:.001ms !important;
-      animation-iteration-count:1 !important;
-      transition-duration:.001ms !important;
-    }
-  }
+:root{
+  color-scheme:light;
+  --bg:#f5f6fa;
+  --card:#fff;
+  --ink:#20263d;
+  --muted:#58627a;
+  --line:#dce1ed;
+  --accent:#4052c7;
+  --soft:#edf0ff;
+  --danger:#ac283b;
+  --danger-bg:#fff0f1;
+  --good:#19634c;
+  --shadow:0 12px 35px #20263d0b}
+  [data-theme=dark]{
+    color-scheme:dark;
+    --bg:#111522;
+    --card:#1b2132;
+    --ink:#eef1ff;
+    --muted:#b3bdd4;
+    --line:#394158;
+    --accent:#b1bbff;
+    --soft:#2a3253;
+    --danger:#ffb2bc;
+    --danger-bg:#3c2330;
+    --good:#91dcb9;
+    --shadow:none}
+    *{
+      box-sizing:border-box}
+      body{
+        margin:0;
+        background:var(--bg);
+        color:var(--ink);
+        font:16px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+        button,input,select,textarea{
+          font:inherit;
+          color:inherit}
+          button,a,input,select,textarea{
+            touch-action:manipulation}
+            button,.button{
+              min-height:44px;
+              padding:9px 14px;
+              border:1px solid var(--line);
+              border-radius:10px;
+              background:var(--card);
+              cursor:pointer;
+              font-weight:600;
+              text-decoration:none;
+              display:inline-flex;
+              align-items:center;
+              justify-content:center;
+              gap:7px}
+              button:hover,.button:hover{
+                border-color:var(--accent);
+                background:var(--soft)}
+                button:disabled{
+                  opacity:.55;
+                  cursor:wait}
+                  .primary{
+                    background:var(--accent);
+                    color:var(--card);
+                    border-color:var(--accent)}
+                    [data-theme=dark] .primary{
+                      color:#111522}
+                      .danger{
+                        color:var(--danger)}
+                        :focus-visible{
+                          outline:3px solid var(--accent);
+                          outline-offset:3px}
+                          input,select,textarea{
+                            width:100%;
+                            min-height:44px;
+                            padding:10px 12px;
+                            background:var(--card);
+                            border:1px solid var(--line);
+                            border-radius:9px}
+                            input[type=checkbox]{
+                              width:22px;
+                              height:22px;
+                              min-height:22px;
+                              accent-color:var(--accent);
+                              flex-shrink:0;
+                              cursor:pointer}
+                              textarea{
+                                resize:vertical}
+                                label{
+                                  display:block;
+                                  font-size:.88rem;
+                                  font-weight:600}
+                                  label>input,label>select,label>textarea{
+                                    margin-top:5px}
+                                    .muted,.hint{
+                                      color:var(--muted)}
+                                      .hint{
+                                        font-size:.83rem;
+                                        margin:6px 0}
+                                        .skip{
+                                          position:absolute;
+                                          top:-80px;
+                                          left:15px;
+                                          padding:10px;
+                                          background:var(--card);
+                                          z-index:5}
+                                          .skip:focus{
+                                            top:10px}
+                                            .shell{
+                                              max-width:1440px;
+                                              margin:auto;
+                                              padding:20px 16px 50px}
+                                              header{
+                                                display:flex;
+                                                align-items:center;
+                                                justify-content:space-between;
+                                                gap:12px;
+                                                margin-bottom:24px}
+                                                .brand{
+                                                  display:flex;
+                                                  align-items:center;
+                                                  gap:12px}
+                                                  .mark{
+                                                    display:grid;
+                                                    place-items:center;
+                                                    width:44px;
+                                                    height:44px;
+                                                    background:var(--accent);
+                                                    color:var(--card);
+                                                    border-radius:13px;
+                                                    font-size:1.6rem}
+                                                    [data-theme=dark] .mark{
+                                                      color:#111522}
+                                                      h1{
+                                                        font-size:1.3rem;
+                                                        line-height:1.2;
+                                                        margin:0}
+                                                        header p{
+                                                          margin:4px 0 0;
+                                                          font-size:.83rem;
+                                                          color:var(--muted)}
+                                                          h2{
+                                                            font-size:1.3rem;
+                                                            margin:0}
+                                                            h3{
+                                                              font-size:1rem;
+                                                              margin:0}
+                                                              .layout{
+                                                                display:grid;
+                                                                gap:24px}
+                                                                .sidebar{
+                                                                  min-width:0}
+                                                                  .nav{
+                                                                    display:flex;
+                                                                    gap:7px;
+                                                                    overflow:auto;
+                                                                    padding:4px 2px 10px}
+                                                                    .nav button{
+                                                                      white-space:nowrap;
+                                                                      justify-content:space-between;
+                                                                      gap:18px}
+                                                                      .nav button[aria-pressed=true]{
+                                                                        background:var(--soft);
+                                                                        color:var(--accent);
+                                                                        border-color:var(--accent)}
+                                                                        .count{
+                                                                          font-size:.8rem;
+                                                                          font-variant-numeric:tabular-nums}
+                                                                          .category-panel{
+                                                                            display:none}
+                                                                            .stats{
+                                                                              display:grid;
+                                                                              grid-template-columns:repeat(2,minmax(0,1fr));
+                                                                              gap:10px;
+                                                                              margin-bottom:24px}
+                                                                              .stat{
+                                                                                padding:16px;
+                                                                                background:var(--card);
+                                                                                border:1px solid var(--line);
+                                                                                border-radius:14px;
+                                                                                box-shadow:var(--shadow)}
+                                                                                .stat strong{
+                                                                                  display:block;
+                                                                                  font-size:1.8rem;
+                                                                                  font-weight:700;
+                                                                                  line-height:1.3}
+                                                                                  .stat span{
+                                                                                    font-size:.82rem;
+                                                                                    color:var(--muted)}
+                                                                                    .stat.overdue strong{
+                                                                                      color:var(--danger)}
+                                                                                      .heading{
+                                                                                        display:flex;
+                                                                                        align-items:center;
+                                                                                        justify-content:space-between;
+                                                                                        gap:12px;
+                                                                                        margin-bottom:16px}
+                                                                                        .heading p{
+                                                                                          margin:2px 0;
+                                                                                          color:var(--muted);
+                                                                                          font-size:.85rem}
+                                                                                          .toolbar{
+                                                                                            background:var(--card);
+                                                                                            border:1px solid var(--line);
+                                                                                            border-radius:14px;
+                                                                                            padding:14px;
+                                                                                            margin-bottom:18px}
+                                                                                            .search-row{
+                                                                                              display:flex;
+                                                                                              gap:10px;
+                                                                                              align-items:end}
+                                                                                              .search-row label{
+                                                                                                flex:1}
+                                                                                                .filters{
+                                                                                                  display:grid;
+                                                                                                  grid-template-columns:repeat(2,minmax(0,1fr));
+                                                                                                  gap:12px;
+                                                                                                  margin-top:14px}
+                                                                                                  .filters label:last-child{
+                                                                                                    grid-column:1/-1}
+                                                                                                    .filter-actions{
+                                                                                                      margin-top:12px;
+                                                                                                      display:flex;
+                                                                                                      gap:8px;
+                                                                                                      flex-wrap:wrap}
+                                                                                                      summary{
+                                                                                                        cursor:pointer;
+                                                                                                        min-height:44px;
+                                                                                                        display:flex;
+                                                                                                        align-items:center;
+                                                                                                        color:var(--muted);
+                                                                                                        font-size:.9rem}
+                                                                                                        .task-list{
+                                                                                                          list-style:none;
+                                                                                                          padding:0;
+                                                                                                          margin:0;
+                                                                                                          display:grid;
+                                                                                                          gap:12px}
+                                                                                                          .task{
+                                                                                                            padding:16px;
+                                                                                                            background:var(--card);
+                                                                                                            border:1px solid var(--line);
+                                                                                                            border-radius:14px;
+                                                                                                            box-shadow:var(--shadow);
+                                                                                                            min-width:0}
+                                                                                                            .task.overdue{
+                                                                                                              border-left:4px solid var(--danger)}
+                                                                                                              .task-top{
+                                                                                                                display:flex;
+                                                                                                                gap:12px;
+                                                                                                                align-items:start}
+                                                                                                                .task-main{
+                                                                                                                  min-width:0;
+                                                                                                                  flex:1}
+                                                                                                                  .task-title{
+                                                                                                                    font-size:1.02rem;
+                                                                                                                    font-weight:650;
+                                                                                                                    overflow-wrap:anywhere;
+                                                                                                                    margin:0 0 9px}
+                                                                                                                    .done .task-title{
+                                                                                                                      text-decoration:line-through;
+                                                                                                                      color:var(--muted)}
+                                                                                                                      .complete-label{
+                                                                                                                        padding-top:2px;
+                                                                                                                        min-width:32px;
+                                                                                                                        min-height:44px;
+                                                                                                                        display:flex;
+                                                                                                                        justify-content:flex-start}
+                                                                                                                        .chips{
+                                                                                                                          display:flex;
+                                                                                                                          gap:6px;
+                                                                                                                          flex-wrap:wrap}
+                                                                                                                          .chip{
+                                                                                                                            font-size:.75rem;
+                                                                                                                            border-radius:6px;
+                                                                                                                            padding:3px 7px;
+                                                                                                                            background:var(--soft);
+                                                                                                                            color:var(--muted);
+                                                                                                                            overflow-wrap:anywhere;
+                                                                                                                            max-width:100%}
+                                                                                                                            .chip.late,.chip.high{
+                                                                                                                              color:var(--danger);
+                                                                                                                              background:var(--danger-bg)}
+                                                                                                                              .task-actions{
+                                                                                                                                display:flex;
+                                                                                                                                gap:7px;
+                                                                                                                                flex-wrap:wrap;
+                                                                                                                                justify-content:flex-end;
+                                                                                                                                margin-top:12px}
+                                                                                                                                .task-actions button{
+                                                                                                                                  font-size:.82rem;
+                                                                                                                                  padding:6px 11px}
+                                                                                                                                  .notes{
+                                                                                                                                    white-space:pre-wrap;
+                                                                                                                                    overflow-wrap:anywhere;
+                                                                                                                                    font-size:.9rem;
+                                                                                                                                    max-height:320px;
+                                                                                                                                    overflow:auto;
+                                                                                                                                    margin:0 0 12px}
+                                                                                                                                    .checklist{
+                                                                                                                                      list-style:none;
+                                                                                                                                      margin:12px 0 0;
+                                                                                                                                      padding:0;
+                                                                                                                                      display:grid;
+                                                                                                                                      gap:6px}
+                                                                                                                                      .checklist label{
+                                                                                                                                        display:flex;
+                                                                                                                                        align-items:center;
+                                                                                                                                        gap:10px;
+                                                                                                                                        min-height:44px;
+                                                                                                                                        font-weight:400;
+                                                                                                                                        overflow-wrap:anywhere}
+                                                                                                                                        .checklist input{
+                                                                                                                                          margin:0}
+                                                                                                                                          .progress-label{
+                                                                                                                                            display:flex;
+                                                                                                                                            justify-content:space-between;
+                                                                                                                                            font-size:.78rem;
+                                                                                                                                            color:var(--muted);
+                                                                                                                                            margin-top:14px}
+                                                                                                                                            progress{
+                                                                                                                                              width:100%;
+                                                                                                                                              height:9px;
+                                                                                                                                              accent-color:var(--accent);
+                                                                                                                                              display:block;
+                                                                                                                                              margin-top:6px}
+                                                                                                                                              .empty{
+                                                                                                                                                padding:48px 20px;
+                                                                                                                                                text-align:center;
+                                                                                                                                                border:1px dashed var(--line);
+                                                                                                                                                border-radius:14px}
+                                                                                                                                                .empty p{
+                                                                                                                                                  color:var(--muted)}
+                                                                                                                                                  .backup{
+                                                                                                                                                    margin-top:28px;
+                                                                                                                                                    border-top:1px solid var(--line);
+                                                                                                                                                    padding-top:18px}
+                                                                                                                                                    .backup-controls{
+                                                                                                                                                      display:flex;
+                                                                                                                                                      gap:10px;
+                                                                                                                                                      align-items:end;
+                                                                                                                                                      flex-wrap:wrap}
+                                                                                                                                                      .backup-controls label{
+                                                                                                                                                        flex:1 1 190px}
+                                                                                                                                                        .backup-controls button{
+                                                                                                                                                          flex:0 1 auto}
+                                                                                                                                                          .status{
+                                                                                                                                                            border:1px solid var(--line);
+                                                                                                                                                            border-radius:10px;
+                                                                                                                                                            background:var(--soft);
+                                                                                                                                                            padding:12px 16px;
+                                                                                                                                                            margin-bottom:16px;
+                                                                                                                                                            display:flex;
+                                                                                                                                                            gap:12px;
+                                                                                                                                                            align-items:center;
+                                                                                                                                                            flex-wrap:wrap}
+                                                                                                                                                            .status.error{
+                                                                                                                                                              background:var(--danger-bg);
+                                                                                                                                                              color:var(--danger)}
+                                                                                                                                                              .status span{
+                                                                                                                                                                flex:1}
+                                                                                                                                                                .status[hidden],[hidden]{
+                                                                                                                                                                  display:none!important}
+                                                                                                                                                                  dialog{
+                                                                                                                                                                    border:1px solid var(--line);
+                                                                                                                                                                    border-radius:18px;
+                                                                                                                                                                    padding:0;
+                                                                                                                                                                    background:var(--card);
+                                                                                                                                                                    color:var(--ink);
+                                                                                                                                                                    width:calc(100% - 24px);
+                                                                                                                                                                    max-width:700px;
+                                                                                                                                                                    max-height:90dvh;
+                                                                                                                                                                    box-shadow:0 25px 100px #0005}
+                                                                                                                                                                    dialog::backdrop{
+                                                                                                                                                                      background:#0c122580}
+                                                                                                                                                                      .dialog-head{
+                                                                                                                                                                        padding:20px 20px 12px;
+                                                                                                                                                                        display:flex;
+                                                                                                                                                                        justify-content:space-between;
+                                                                                                                                                                        align-items:center;
+                                                                                                                                                                        gap:16px}
+                                                                                                                                                                        .editor{
+                                                                                                                                                                          padding:0 20px 20px}
+                                                                                                                                                                          .form-grid{
+                                                                                                                                                                            display:grid;
+                                                                                                                                                                            gap:14px;
+                                                                                                                                                                            grid-template-columns:repeat(2,minmax(0,1fr))}
+                                                                                                                                                                            .full{
+                                                                                                                                                                              grid-column:1/-1}
+                                                                                                                                                                              fieldset{
+                                                                                                                                                                                border:1px solid var(--line);
+                                                                                                                                                                                border-radius:10px;
+                                                                                                                                                                                margin:0;
+                                                                                                                                                                                padding:12px;
+                                                                                                                                                                                min-width:0}
+                                                                                                                                                                                legend{
+                                                                                                                                                                                  font-size:.9rem;
+                                                                                                                                                                                  font-weight:600;
+                                                                                                                                                                                  padding:0 6px}
+                                                                                                                                                                                  .prepa-fields{
+                                                                                                                                                                                    display:grid;
+                                                                                                                                                                                    grid-template-columns:1fr 1fr;
+                                                                                                                                                                                    gap:12px}
+                                                                                                                                                                                    .sub-editor{
+                                                                                                                                                                                      list-style:none;
+                                                                                                                                                                                      padding:0;
+                                                                                                                                                                                      margin:0 0 10px;
+                                                                                                                                                                                      display:grid;
+                                                                                                                                                                                      gap:8px}
+                                                                                                                                                                                      .sub-editor li{
+                                                                                                                                                                                        display:flex;
+                                                                                                                                                                                        align-items:center;
+                                                                                                                                                                                        gap:8px}
+                                                                                                                                                                                        .sub-editor input[type=text]{
+                                                                                                                                                                                          flex:1;
+                                                                                                                                                                                          min-width:0}
+                                                                                                                                                                                          .add-sub{
+                                                                                                                                                                                            display:flex;
+                                                                                                                                                                                            gap:8px}
+                                                                                                                                                                                            .add-sub input{
+                                                                                                                                                                                              min-width:0}
+                                                                                                                                                                                              .dialog-footer{
+                                                                                                                                                                                                display:flex;
+                                                                                                                                                                                                justify-content:flex-end;
+                                                                                                                                                                                                gap:10px;
+                                                                                                                                                                                                margin-top:20px}
+                                                                                                                                                                                                .form-error{
+                                                                                                                                                                                                  color:var(--danger);
+                                                                                                                                                                                                  background:var(--danger-bg);
+                                                                                                                                                                                                  padding:10px;
+                                                                                                                                                                                                  border-radius:8px}
+                                                                                                                                                                                                  .footer{
+                                                                                                                                                                                                    font-size:.78rem;
+                                                                                                                                                                                                    color:var(--muted);
+                                                                                                                                                                                                    margin-top:20px}
+                                                                                                                                                                                                    .category-row{
+                                                                                                                                                                                                      display:flex;
+                                                                                                                                                                                                      justify-content:space-between;
+                                                                                                                                                                                                      gap:10px;
+                                                                                                                                                                                                      font-size:.85rem;
+                                                                                                                                                                                                      padding:8px 0;
+                                                                                                                                                                                                      color:var(--muted)}
+                                                                                                                                                                                                      @media(min-width:760px){
+                                                                                                                                                                                                        .shell{
+                                                                                                                                                                                                          padding:30px}
+                                                                                                                                                                                                          .layout{
+                                                                                                                                                                                                            grid-template-columns:210px minmax(0,1fr);
+                                                                                                                                                                                                            gap:32px}
+                                                                                                                                                                                                            .sidebar{
+                                                                                                                                                                                                              border-right:1px solid var(--line);
+                                                                                                                                                                                                              padding-right:20px}
+                                                                                                                                                                                                              .nav{
+                                                                                                                                                                                                                display:grid;
+                                                                                                                                                                                                                overflow:visible}
+                                                                                                                                                                                                                .nav button{
+                                                                                                                                                                                                                  width:100%}
+                                                                                                                                                                                                                  .category-panel{
+                                                                                                                                                                                                                    display:block;
+                                                                                                                                                                                                                    margin-top:32px}
+                                                                                                                                                                                                                    .category-panel h2{
+                                                                                                                                                                                                                      font-size:.78rem;
+                                                                                                                                                                                                                      text-transform:uppercase;
+                                                                                                                                                                                                                      letter-spacing:.06em;
+                                                                                                                                                                                                                      color:var(--muted);
+                                                                                                                                                                                                                      margin-bottom:12px}
+                                                                                                                                                                                                                      .stats{
+                                                                                                                                                                                                                        grid-template-columns:repeat(4,minmax(0,1fr));
+                                                                                                                                                                                                                        gap:14px}
+                                                                                                                                                                                                                        .stat{
+                                                                                                                                                                                                                          padding:20px}
+                                                                                                                                                                                                                          .filters{
+                                                                                                                                                                                                                            grid-template-columns:repeat(3,minmax(0,1fr))}
+                                                                                                                                                                                                                            .filters label:last-child{
+                                                                                                                                                                                                                              grid-column:auto}
+                                                                                                                                                                                                                              .task{
+                                                                                                                                                                                                                                padding:20px}
+                                                                                                                                                                                                                                .task-actions{
+                                                                                                                                                                                                                                  margin-top:8px}
+                                                                                                                                                                                                                                  h1{
+                                                                                                                                                                                                                                    font-size:1.5rem}
+                                                                                                                                                                                                                                  }
+                                                                                                                                                                                                                                  @media(prefers-reduced-motion:no-preference){
+                                                                                                                                                                                                                                    button{
+                                                                                                                                                                                                                                      transition:background .15s,border-color .15s}
+                                                                                                                                                                                                                                      dialog[open]{
+                                                                                                                                                                                                                                        animation:appear .15s ease-out}
+                                                                                                                                                                                                                                        @keyframes appear{
+                                                                                                                                                                                                                                          from{
+                                                                                                                                                                                                                                            opacity:0;
+                                                                                                                                                                                                                                            transform:translateY(8px)}
+                                                                                                                                                                                                                                            to{
+                                                                                                                                                                                                                                              opacity:1;
+                                                                                                                                                                                                                                              transform:none}
+                                                                                                                                                                                                                                            }
+                                                                                                                                                                                                                                          }
 </style>
 </head>
 <body>
-<main class="card">
-  <button class="tema" id="tema" type="button" aria-label="Cambiar tema" title="Cambiar tema">🌙</button>
-  <header>
-    <h1>Mis tareas ✓</h1>
-    <p class="sub" id="fecha"></p>
-  </header>
-  <div class="stats-panel">
-    <div class="stats">
-      <div class="stat">
-        <span class="stat-valor" id="statPend">0</span>
-        <span class="stat-label">Pendientes</span>
-      </div>
-      <div class="stat">
-        <span class="stat-valor" id="statHoy">0</span>
-        <span class="stat-label">Hechas hoy</span>
-      </div>
-      <div class="stat">
-        <span class="stat-valor" id="statProg">0%</span>
-        <span class="stat-label">Progreso</span>
-        <div class="stat-barra" id="statBarraWrap" role="progressbar" aria-label="Progreso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="statBarra"></span></div>
-      </div>
-    </div>
-    <p class="stats-aviso" id="statsAviso" hidden></p>
-  </div>
-   <form id="form">
-     <div class="form-row">
-       <input type="text" id="nueva" placeholder="¿Qué necesitas hacer?" maxlength="200" autocomplete="off" autofocus>
-       <select id="catNueva" class="cat-nueva" aria-label="Categoría" title="Categoría"></select>
-       <select id="priorNueva" class="prior-nueva" aria-label="Prioridad" title="Prioridad">
-         <option value="alta">Alta</option>
-         <option value="media" selected>Media</option>
-         <option value="baja">Baja</option>
-       </select>
-       <input type="date" id="venceNueva" aria-label="Fecha límite" title="Fecha límite">
-       <button class="add" type="submit">Agregar</button>
-     </div>
-   </form>
-  <div class="barra">
-    <div class="campo-buscar">
-      <span class="icono-buscar" aria-hidden="true">🔍</span>
-      <input type="search" id="buscar" placeholder="Buscar tareas…" autocomplete="off" aria-label="Buscar tareas" title="Buscar tareas">
-    </div>
-    <div class="segmentado" id="segmentado" role="group" aria-label="Filtrar por estado">
-      <button type="button" class="seg-btn" data-estado="todas">Todas</button>
-      <button type="button" class="seg-btn" data-estado="pendientes">Pendientes</button>
-      <button type="button" class="seg-btn" data-estado="completadas">Completadas</button>
-    </div>
-  </div>
-  <div class="filtros" id="filtros"></div>
-  <ul id="lista"></ul>
-  <footer><span id="contador"></span><button id="limpiar" type="button">Borrar completadas</button></footer>
+<a class="skip" href="#contenido">Saltar a las tareas</a>
+<div class="shell">
+<header><div class="brand"><span class="mark" aria-hidden="true">✓</span><div><h1>Mis tareas</h1><p>Un poco de orden, más espacio para ti.</p></div></div><button id="tema" aria-label="Activar modo oscuro" aria-pressed="false">Modo oscuro</button></header>
+<div id="aviso" class="status" role="status" aria-live="polite" hidden><span id="mensaje"></span><button id="deshacer" hidden>Deshacer</button><button id="cerrarAviso" aria-label="Cerrar aviso">Cerrar</button></div>
+<div class="layout">
+<aside class="sidebar" aria-label="Organización"><nav id="vistas" class="nav" aria-label="Vistas de tareas"></nav><section class="category-panel"><h2>Pendientes por categoría</h2><div id="porCategoria"></div></section></aside>
+<main id="contenido" tabindex="-1">
+<section class="stats" aria-label="Resumen de todas tus tareas">
+<div class="stat"><span>Pendientes</span><strong id="pendientes">0</strong></div>
+<div class="stat overdue"><span>Vencidas</span><strong id="vencidas">0</strong></div>
+<div class="stat"><span>Completadas esta semana</span><strong id="semana">0</strong></div>
+<div class="stat"><span>Racha de días</span><strong id="racha">0</strong></div>
+</section>
+<div class="heading"><div><h2 id="tituloVista">Pendientes</h2><p id="contador" aria-live="polite">Cargando tareas…</p></div><button class="primary" id="nueva">＋ Nueva tarea</button></div>
+<section class="toolbar" aria-label="Buscar y filtrar tareas">
+<div class="search-row"><label>Buscar<input type="search" id="buscar" placeholder="Título, notas, materia, etiquetas…" autocomplete="off"></label><button id="actualizar" aria-label="Actualizar tareas desde el servidor">Actualizar</button></div>
+<details id="panelFiltros"><summary>Filtros y orden</summary><div class="filters">
+<label>Categoría<select id="fCategoria"><option value="*">Todas las categorías</option></select></label>
+<label>Prioridad<select id="fPrioridad"><option value="">Cualquier prioridad</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select></label>
+<label>Etiqueta<input type="text" id="fEtiqueta" placeholder="Ej. repaso" list="etiquetasLista"></label>
+<label>Materia<input type="text" id="fMateria" placeholder="Cualquier materia"></label>
+<label>Tipo de Prepa<select id="fTipo"><option value="">Cualquier tipo</option></select></label>
+<label>Orden<select id="orden"><option value="vence">Fecha límite</option><option value="prioridad">Prioridad</option><option value="recientes">Más recientes</option><option value="alfabetico">Alfabético</option></select></label>
+</div><div class="filter-actions"><button id="limpiarFiltros">Limpiar filtros</button></div></details>
+</section>
+<datalist id="etiquetasLista"></datalist>
+<ul id="lista" class="task-list" aria-label="Lista de tareas"></ul>
+<details class="backup"><summary>Resumen por categoría y respaldos</summary><div id="categoriasMovil" aria-label="Pendientes por categoría"></div><p class="hint">Guarda una copia JSON para trasladar o recuperar tus tareas. Máximo 5 MB por respaldo.</p><div class="backup-controls"><button id="exportar">Exportar JSON</button><label>Al importar<select id="modoImportar"><option value="fusionar">Fusionar por ID (gana el respaldo)</option><option value="reemplazar">Reemplazar todas las tareas</option></select></label><button id="importar">Importar JSON</button><input type="file" id="archivo" accept=".json,application/json" hidden><button id="borrarCompletadas" class="danger">Borrar completadas</button></div></details>
+<p class="footer">Los datos se guardan en tu servidor. Semana: lunes a domingo. La racha cuenta días consecutivos con tareas completadas; puede empezar hoy o ayer.</p>
 </main>
-<div class="aviso" id="aviso" role="status" aria-live="polite" hidden><span id="avisoTexto"></span><button type="button" id="avisoBtn" hidden>Deshacer</button></div>
+</div>
+</div>
+<dialog id="dialogo" aria-labelledby="tituloEditor">
+<div class="dialog-head"><h2 id="tituloEditor">Nueva tarea</h2><button id="cerrarEditor" type="button" aria-label="Cerrar editor">Cerrar</button></div>
+<form id="editor" class="editor">
+<p id="errorEditor" class="form-error" role="alert" hidden></p>
+<div class="form-grid">
+<label class="full">¿Qué necesitas hacer?<input id="texto" name="texto" type="text" required maxlength="200" autocomplete="off" autofocus></label>
+<label>Categoría<select id="categoria" name="categoria"></select></label>
+<label>Prioridad<select id="prioridad" name="prioridad"><option value="baja">Baja</option><option value="media" selected>Media</option><option value="alta">Alta</option></select></label>
+<fieldset id="prepa" class="full" hidden><legend>Prepa · tareas y exámenes</legend><div class="prepa-fields"><label>Materia (opcional)<input id="materia" type="text" maxlength="100" placeholder="Ej. Matemáticas"></label><label>Tipo (opcional)<select id="tipo"></select></label></div></fieldset>
+<label>Fecha límite<input id="vence" name="vence" type="date" min="0100-01-01" max="9998-12-31"></label>
+<label>Repetir<select id="recurrencia" name="recurrencia"><option value="">No se repite</option><option value="diaria">Cada día</option><option value="semanal">Cada semana</option><option value="mensual">Cada mes</option></select></label>
+<p class="hint full">Al completar una tarea recurrente se crea la siguiente desde su fecha límite, con la checklist sin marcar. No se duplicará si reabres y completas la original.</p>
+<label class="full">Etiquetas (separadas por comas)<input id="etiquetas" type="text" maxlength="1529" placeholder="repaso, importante, en equipo"></label>
+<label class="full">Notas<textarea id="notas" rows="5" maxlength="20000" placeholder="Ideas, instrucciones, enlaces o lo que necesites recordar…"></textarea></label>
+<fieldset class="full"><legend>Subtareas</legend><ul id="subEditor" class="sub-editor"></ul><div class="add-sub"><label style="flex:1;min-width:0">Nueva subtarea<input id="subTexto" type="text" maxlength="200" placeholder="Un paso pequeño"></label><button type="button" id="agregarSub" style="align-self:end">Agregar</button></div><p class="hint">Hasta 100 pasos. Puedes marcarlos aquí o en la lista.</p></fieldset>
+</div>
+<div class="dialog-footer"><button type="button" id="cancelar">Cancelar</button><button type="submit" class="primary" id="guardar">Crear tarea</button></div>
+</form>
+</dialog>
+<noscript><p>Activa JavaScript para usar esta aplicación.</p></noscript>
 <script>
-const $ = s => document.querySelector(s);
-// Aviso temporal abajo de la pantalla. Si se pasa 'accion', muestra el botón Deshacer.
-let avisoTimer = null;
-function mostrarAviso(texto, { error = false, accion = null, ms = 5000 } = {}) {
-  const box = $('#aviso'), btn = $('#avisoBtn');
-  $('#avisoTexto').textContent = texto;
-  box.classList.toggle('error', error);
-  box.classList.toggle('con-accion', !!accion);
-  btn.hidden = !accion;
-  btn.onclick = accion ? () => { ocultarAviso(); accion(); } : null;
-  box.hidden = false;
-  ubicarAviso();
-  clearTimeout(avisoTimer);
-  avisoTimer = setTimeout(ocultarAviso, ms);
+'use strict';
+const $ = id => document.getElementById(id);
+const vistas = [['pendientes','Pendientes'],['hoy','Hoy'],['proximas','Próximos 7 días'],['vencidas','Vencidas'],['sinfecha','Sin fecha'],['completadas','Completadas'],['todas','Todas']];
+let tareas = [], config, vista = 'pendientes', editando = null, subBorrador = [], sucio = false, guardando = false, accionDeshacer = null;
+const normal = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es');
+function dia(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function sumarDias(d, n) { const f = new Date(d + 'T12:00:00'); f.setDate(f.getDate()+n); return dia(f); }
+function fechaBonita(d) { return new Date(d+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}); }
+function aviso(texto, error = false, deshacer = null) {
+  $('mensaje').textContent = texto; $('aviso').classList.toggle('error', error); $('aviso').hidden = false;
+  accionDeshacer = deshacer; $('deshacer').hidden = !deshacer;
 }
-function ocultarAviso() { clearTimeout(avisoTimer); $('#aviso').hidden = true; }
-// Si el aviso taparía el botón "Borrar completadas", se sube justo encima de él.
-function ubicarAviso() {
-  const box = $('#aviso');
-  if (box.hidden) return;
-  box.style.bottom = '';
-  const a = box.getBoundingClientRect();
-  const b = $('#limpiar').getBoundingClientRect();
-  const chocan = a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-  if (chocan) box.style.bottom = Math.max(16, window.innerHeight - b.top + 8) + 'px';
+async function api(ruta, opciones = {}) {
+  let respuesta;
+  try { respuesta = await fetch(ruta, { ...opciones, headers: {'Content-Type':'application/json',...opciones.headers} }); }
+  catch { throw new Error('No se pudo conectar con el servidor. Tu edición sigue disponible; vuelve a intentarlo.'); }
+  if (!respuesta.ok) {
+    const datos = await respuesta.json().catch(() => ({}));
+    throw new Error(datos.error || `El servidor respondió ${respuesta.status}`);
+  }
+  return respuesta.status === 204 ? null : respuesta.json();
 }
-window.addEventListener('scroll', ubicarAviso, { passive:true });
-window.addEventListener('resize', ubicarAviso);
-
-// Llama al servidor; si falla (sin conexión o respuesta con error) muestra un aviso y lanza el error.
-async function api(url, opts={}) {
-  let res;
-  try {
-    res = await fetch(url, { headers:{'Content-Type':'application/json'}, ...opts });
-  } catch (e) {
-    mostrarAviso('No se pudo conectar con el servidor. Revisa tu conexión e intenta de nuevo.', { error:true });
-    e.avisado = true; throw e;
-  }
-  if (!res.ok) {
-    let msg = '';
-    try { msg = (await res.clone().json()).error || ''; } catch (e) {}
-    mostrarAviso('No se pudo guardar' + (msg ? ': ' + msg : '') + '. Intenta de nuevo.', { error:true });
-    const e = new Error(msg || ('HTTP ' + res.status)); e.avisado = true; throw e;
-  }
-  return res;
+async function cargar() { tareas = await api('/api/tareas'); render(); }
+function ejecutar(fn) { return async (...args) => { try { await fn(...args); } catch(e) { aviso(e.message, true); } }; }
+function elemento(tag, clase, texto) { const e = document.createElement(tag); if(clase)e.className=clase; if(texto !== undefined)e.textContent=texto; return e; }
+function boton(texto, accion, clase = '') { const b = elemento('button',clase,texto); b.type='button'; b.onclick=ejecutar(async()=>{b.disabled=true;try{await accion();}finally{b.disabled=false;}}); return b; }
+function enVista(t, v) {
+  const h = dia();
+  if(v==='todas') return true;
+  if(v==='completadas') return t.hecha;
+  if(t.hecha) return false;
+  if(v==='hoy') return t.vence===h;
+  if(v==='proximas') return t.vence>=h && t.vence<=sumarDias(h,6);
+  if(v==='vencidas') return !!t.vence && t.vence<h;
+  if(v==='sinfecha') return !t.vence;
+  return true;
 }
-// Los errores ya avisados en pantalla no necesitan ensuciar la consola.
-window.addEventListener('unhandledrejection', e => { if (e.reason && e.reason.avisado) e.preventDefault(); });
-
-const CATEGORIAS = { Trabajo:'#3b82f6', Personal:'#8b5cf6', Casa:'#f59e0b', Compras:'#10b981', Salud:'#ef4444', Estudio:'#06b6d4' };
-const COLOR_GRIS = '#94a3b8';
-const PRIOR_COLOR = { alta:'#ef4444', media:'#f59e0b', baja:'#10b981' };
-let filtro = '';
-
-const ESTADO_KEY = 'estado';
-const ESTADOS = ['todas', 'pendientes', 'completadas'];
-const estadoGuardado = localStorage.getItem(ESTADO_KEY);
-let estado = ESTADOS.indexOf(estadoGuardado) !== -1 ? estadoGuardado : 'todas';
-let busqueda = '';
-let tareasGuardadas = [];
-let nuevaId = null;
-
-const prefiereReducido = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-
-const sinAcentos = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-
-const catDe = t => (typeof t.categoria === 'string' ? t.categoria.trim() : '');
-const colorDe = cat => CATEGORIAS[cat] || COLOR_GRIS;
-const prioDe = t => (t && typeof t.prioridad === 'string' && (t.prioridad === 'alta' || t.prioridad === 'media' || t.prioridad === 'baja')) ? t.prioridad : 'media';
-
-(function initTema() {
-  const guardado = localStorage.getItem('tema');
-  const prefiereOscuro = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const tema = guardado || (prefiereOscuro ? 'dark' : 'light');
-  document.documentElement.setAttribute('data-theme', tema);
-  actualizarIcono(tema);
-})();
-
-function actualizarIcono(tema) {
-  const btn = $('#tema');
-  btn.textContent = tema === 'dark' ? '☀️' : '🌙';
-}
-
-$('#tema').onclick = () => {
-  const actual = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', actual);
-  localStorage.setItem('tema', actual);
-  actualizarIcono(actual);
-};
-
-$('#fecha').textContent = new Date().toLocaleDateString('es-MX', { weekday:'long', day:'numeric', month:'long' });
-
-(function initSelectNueva() {
-  const sel = $('#catNueva');
-  const vacia = document.createElement('option');
-  vacia.value = '';
-  vacia.textContent = 'Sin categoría';
-  sel.appendChild(vacia);
-  for (const nombre of Object.keys(CATEGORIAS)) {
-    const o = document.createElement('option');
-    o.value = nombre;
-    o.textContent = nombre;
-    sel.appendChild(o);
-  }
-})();
-
-function crearEtiqueta(t) {
-  const cat = catDe(t);
-  const c = colorDe(cat);
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  if (cat) {
-    btn.className = 'pill';
-    btn.textContent = cat;
-    btn.title = 'Cambiar categoría';
-    btn.setAttribute('aria-label', 'Cambiar categoría (' + cat + '): ' + t.texto);
-    btn.style.background = c + '2e';
-    btn.style.border = '1px solid ' + c + '66';
-    btn.style.color = c;
-  } else {
-    btn.className = 'pill-add';
-    btn.textContent = '🏷️';
-    btn.title = 'Asignar categoría';
-    btn.setAttribute('aria-label', 'Asignar categoría: ' + t.texto);
-  }
-  btn.onclick = () => abrirSelectorCat(btn, t);
-  return btn;
-}
-
-function abrirSelectorCat(nodo, t) {
-  const li = nodo.closest('li');
-  if (!li || li.dataset.catEdit === 'true') return;
-  li.dataset.catEdit = 'true';
-
-  const padre = nodo.parentNode;
-
-  const sel = document.createElement('select');
-  sel.className = 'cat-sel';
-  sel.setAttribute('aria-label', 'Categoría');
-  const op0 = document.createElement('option');
-  op0.value = '';
-  op0.textContent = 'Sin categoría';
-  sel.appendChild(op0);
-  for (const nombre of Object.keys(CATEGORIAS)) {
-    const o = document.createElement('option');
-    o.value = nombre;
-    o.textContent = nombre;
-    sel.appendChild(o);
-  }
-  sel.value = catDe(t);
-
-  let cerrado = false;
-  const restaurar = () => {
-    if (cerrado) return;
-    cerrado = true;
-    li.dataset.catEdit = 'false';
-    if (sel.isConnected) padre.replaceChild(nodo, sel);
-  };
-
-  sel.onchange = async () => {
-    if (cerrado) return;
-    cerrado = true;
-    const val = sel.value;
-    li.dataset.catEdit = 'false';
-    if (val === catDe(t)) {
-      if (sel.isConnected) padre.replaceChild(nodo, sel);
-      return;
+function resumen() {
+  const pendientes=tareas.filter(t=>!t.hecha), h=dia();
+  $('pendientes').textContent=pendientes.length;
+  $('vencidas').textContent=pendientes.filter(t=>t.vence && t.vence<h).length;
+  const inicio=new Date(); inicio.setHours(0,0,0,0); inicio.setDate(inicio.getDate()-((inicio.getDay()+6)%7));
+  const fin=new Date(inicio);fin.setDate(fin.getDate()+7);
+  $('semana').textContent=tareas.filter(t=>t.hecha && t.completada && new Date(t.completada)>=inicio && new Date(t.completada)<fin).length;
+  const dias=new Set(tareas.filter(t=>t.hecha && t.completada).map(t=>dia(new Date(t.completada))));
+  let cursor=dias.has(h)?h:sumarDias(h,-1), racha=0;
+  while(dias.has(cursor)){racha++;cursor=sumarDias(cursor,-1);}
+  $('racha').textContent=racha;
+  for(const id of ['porCategoria','categoriasMovil']) {
+    $(id).replaceChildren();
+    for(const cat of config.categorias) {
+      const row=elemento('div','category-row');row.append(elemento('span','',cat||'Sin categoría'),elemento('strong','',pendientes.filter(t=>t.categoria===cat).length));$(id).append(row);
     }
-    try { await api('/api/tareas/' + t.id, { method:'PATCH', body: JSON.stringify({ categoria: val }) }); } catch (e) {}
-    cargar();
-  };
-  sel.onblur = restaurar;
-  sel.onkeydown = e => {
-    if (e.key === 'Escape') { e.preventDefault(); restaurar(); }
-  };
-
-  padre.replaceChild(sel, nodo);
-  sel.focus();
-}
-
-function pintarFiltros() {
-  const cont = $('#filtros');
-  cont.textContent = '';
-
-  const extras = [...new Set(tareasGuardadas.map(catDe).filter(c => c && !CATEGORIAS[c]))];
-  const nombres = ['', ...Object.keys(CATEGORIAS), ...extras];
-  for (const nombre of nombres) {
-    const chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = 'chip';
-    chip.textContent = nombre || 'Todas';
-    const activo = filtro === nombre;
-    if (nombre) {
-      const c = colorDe(nombre);
-      chip.style.background = activo ? c : c + '24';
-      chip.style.border = '1px solid ' + (activo ? c : c + '59');
-      chip.style.color = activo ? '#fff' : c;
-      if (activo) chip.style.boxShadow = '0 0 0 2px ' + c + '66';
-    } else if (activo) {
-      chip.classList.add('activo');
-    }
-    chip.onclick = () => {
-      if (filtro === nombre) return;
-      filtro = nombre;
-      render();
-    };
-    cont.appendChild(chip);
   }
 }
-
-const ORDEN_KEY = 'orden';
-let orden = localStorage.getItem(ORDEN_KEY) || 'recientes';
-
-let selectorOrdenCreado = false;
-let contOrdenRef = null;
-
-function fmtFechaCorta(dStr) {
-  if (!dStr || typeof dStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dStr)) return null;
-  const y = parseInt(dStr.slice(0,4),10);
-  const m = parseInt(dStr.slice(5,7),10)-1;
-  const da = parseInt(dStr.slice(8,10),10);
-  const f = new Date(y,m,da);
-  const hoy = new Date();
-  hoy.setHours(0,0,0,0);
-  const manana = new Date(hoy);
-  manana.setDate(hoy.getDate()+1);
-  f.setHours(0,0,0,0);
-  if (f.getTime() === hoy.getTime()) return 'Hoy';
-  if (f.getTime() === manana.getTime()) return 'Mañana';
-  return f.toLocaleDateString('es-MX', { day:'numeric', month:'short' }).replace('.', '');
-}
-
-function esVencida(t) {
-  if (t.hecha) return false;
-  const dStr = t.vence;
-  if (!dStr || typeof dStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dStr)) return false;
-  const y = parseInt(dStr.slice(0,4),10);
-  const m = parseInt(dStr.slice(5,7),10)-1;
-  const da = parseInt(dStr.slice(8,10),10);
-  const f = new Date(y,m,da);
-  const hoy = new Date();
-  hoy.setHours(0,0,0,0);
-  f.setHours(0,0,0,0);
-  return f < hoy;
-}
-
-function crearSelectorOrden() {
-  const wrap = document.createElement('div');
-  wrap.style.cssText = 'display:flex; align-items:center; gap:8px; margin-bottom:8px;';
-  const label = document.createElement('span');
-  label.textContent = 'Ordenar por:';
-  label.style.cssText = 'color:var(--muted); font-size:13px;';
-  const sel = document.createElement('select');
-  sel.id = 'ordenSel';
-  sel.style.cssText = 'padding:4px 8px; border:1.5px solid var(--line); border-radius:10px; background:var(--input-bg); color:var(--text); font-size:13px; font-family:inherit;';
-  const opts = [
-    {v:'recientes', t:'Más recientes'},
-    {v:'prioridad', t:'Prioridad'},
-    {v:'vence', t:'Fecha límite'},
-    {v:'alfabetico', t:'Alfabético'}
-  ];
-  for (const o of opts) {
-    const opt = document.createElement('option');
-    opt.value = o.v; opt.textContent = o.t; sel.appendChild(opt);
-  }
-  sel.value = orden;
-  sel.onchange = () => {
-    orden = sel.value;
-    localStorage.setItem(ORDEN_KEY, orden);
-    render();
-  };
-  wrap.appendChild(label); wrap.appendChild(sel);
-  return wrap;
-}
-
-function activarEdicion(li, span, t) {
-  if (li.dataset.editando === 'true') return;
-  li.dataset.editando = 'true';
-
-  const original = span.textContent;
-  const originalPrior = prioDe(t);
-  const originalVence = (t && typeof t.vence === 'string') ? t.vence : '';
-
-  const wrap = document.createElement('div');
-  wrap.style.cssText = 'display:flex; flex:1; gap:8px; flex-wrap:wrap; align-items:center;';
-
-  const input = document.createElement('input');
-  input.type = 'text';
-  input.value = original;
-  input.style.cssText = 'flex:2 1 160px; font-size:16px; padding:4px 8px; border:1.5px solid var(--accent2); border-radius:8px; background:var(--input-bg); color:var(--text); outline:none;';
-
-  const selPr = document.createElement('select');
-  selPr.style.cssText = 'flex:0 1 90px; padding:4px 6px; border:1.5px solid var(--line); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:13px; font-family:inherit;';
-  const opA = document.createElement('option'); opA.value = 'alta'; opA.textContent = 'Alta'; selPr.appendChild(opA);
-  const opM = document.createElement('option'); opM.value = 'media'; opM.textContent = 'Media'; selPr.appendChild(opM);
-  const opB = document.createElement('option'); opB.value = 'baja'; opB.textContent = 'Baja'; selPr.appendChild(opB);
-  selPr.value = originalPrior;
-
-  const inpDate = document.createElement('input');
-  inpDate.type = 'date';
-  inpDate.style.cssText = 'flex:0 1 140px; padding:4px 6px; border:1.5px solid var(--line); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:13px; font-family:inherit;';
-  inpDate.value = originalVence;
-
-  wrap.appendChild(input);
-  wrap.appendChild(selPr);
-  wrap.appendChild(inpDate);
-
-  const btnGuardar = document.createElement('button');
-  btnGuardar.type = 'button';
-  btnGuardar.textContent = '✓';
-  btnGuardar.title = 'Guardar';
-  btnGuardar.style.cssText = 'flex:0 0 36px; height:36px; border:0; border-radius:8px; background:var(--accent); color:#fff; font-size:16px; cursor:pointer; display:grid; place-items:center; transition:filter .2s, transform .15s;';
-  btnGuardar.onmouseenter = () => btnGuardar.style.filter = 'brightness(1.1)';
-  btnGuardar.onmouseleave = () => btnGuardar.style.filter = 'none';
-  btnGuardar.onmousedown = () => btnGuardar.style.transform = 'scale(.95)';
-  btnGuardar.onmouseup = () => btnGuardar.style.transform = 'none';
-  wrap.appendChild(btnGuardar);
-
-  const guardar = async () => {
-    const editando = li.dataset.editando === 'true';
-    if (!editando) return;
-    li.dataset.editando = 'false';
-    if (edicionActiva === guardar) edicionActiva = null;
-    const nuevo = input.value.trim();
-    const nuevoPr = selPr.value;
-    const nuevoV = inpDate.value;
-    if (!nuevo) {
-      span.textContent = original;
-      if (wrap.isConnected) li.replaceChild(span, wrap);
-      return;
-    }
-    const prValid = (nuevoPr === 'alta' || nuevoPr === 'media' || nuevoPr === 'baja') ? nuevoPr : 'media';
-    const vValid = /^\d{4}-\d{2}-\d{2}$/.test(nuevoV) ? nuevoV : '';
-    const sinCambios = nuevo === original && prValid === originalPrior && vValid === originalVence;
-    if (sinCambios) {
-      if (wrap.isConnected) li.replaceChild(span, wrap);
-      return;
-    }
-    span.textContent = nuevo;
-    if (wrap.isConnected) li.replaceChild(span, wrap);
-    try {
-      await api('/api/tareas/' + t.id, { method:'PATCH', body: JSON.stringify({ texto: nuevo, prioridad: prValid, vence: vValid }) });
-      t.texto = nuevo;
-      t.prioridad = prValid;
-      t.vence = vValid;
-    } catch (e) {
-      span.textContent = original;
-    }
-    cargar();
-  };
-
-  const cancelar = () => {
-    li.dataset.editando = 'false';
-    if (edicionActiva === guardar) edicionActiva = null;
-    span.textContent = original;
-    if (wrap.isConnected) li.replaceChild(span, wrap);
-  };
-
-  input.onkeydown = e => {
-    if (e.key === 'Enter') { e.preventDefault(); guardar(); }
-    else if (e.key === 'Escape') { e.preventDefault(); cancelar(); }
-  };
-  btnGuardar.onclick = guardar;
-  selPr.onkeydown = e => {
-    if (e.key === 'Enter') { e.preventDefault(); guardar(); }
-    else if (e.key === 'Escape') { e.preventDefault(); cancelar(); }
-  };
-  inpDate.onkeydown = e => {
-    if (e.key === 'Enter') { e.preventDefault(); guardar(); }
-    else if (e.key === 'Escape') { e.preventDefault(); cancelar(); }
-  };
-  // Clic fuera (el foco sale de los campos de edición) = guardar. Escape sigue cancelando.
-  wrap.addEventListener('focusout', e => {
-    if (e.relatedTarget && wrap.contains(e.relatedTarget)) return;
-    setTimeout(() => { if (!wrap.contains(document.activeElement)) guardar(); }, 0);
-  });
-
-  if (edicionActiva) edicionActiva();
-  edicionActiva = guardar;
-  li.replaceChild(wrap, span);
-  input.focus();
-  input.select();
-}
-
-let edicionActiva = null;      // función guardar() de la edición abierta, si hay una
-const porBorrar = new Set();   // ids borrados en pantalla que aún se pueden deshacer
-let borradoPendiente = null;   // { ids, timer }
-
-async function cargar() {
-  let tareas;
-  try { tareas = await (await api('/api/tareas')).json(); } catch (e) { render(); return; }
-  tareasGuardadas = (Array.isArray(tareas) ? tareas : []).filter(t => !porBorrar.has(t.id));
-  render();
-}
-
-// 2: borrar con opción de Deshacer. Se ocultan ya y se borran en el servidor a los 5 s.
-function confirmarBorrado() {
-  const p = borradoPendiente;
-  if (!p) return;
-  borradoPendiente = null;
-  clearTimeout(p.timer);
-  return Promise.all(p.ids.map(id =>
-    api('/api/tareas/' + id, { method:'DELETE' }).catch(() => {}).finally(() => porBorrar.delete(id))
-  )).then(cargar);
-}
-function borrarConDeshacer(ids, mensaje) {
-  if (!ids.length) return;
-  confirmarBorrado();
-  ids.forEach(id => porBorrar.add(id));
-  tareasGuardadas = tareasGuardadas.filter(t => !porBorrar.has(t.id));
-  render();
-  const p = { ids, timer: setTimeout(() => confirmarBorrado(), 5000) };
-  borradoPendiente = p;
-  mostrarAviso(mensaje, { accion: () => {
-    if (borradoPendiente !== p) return;
-    clearTimeout(p.timer);
-    borradoPendiente = null;
-    ids.forEach(id => porBorrar.delete(id));
-    cargar();
-  }, ms: 5000 });
-}
-// Si se cierra la página durante los 5 s, se borra igual.
-window.addEventListener('pagehide', () => {
-  const p = borradoPendiente;
-  if (!p) return;
-  borradoPendiente = null;
-  for (const id of p.ids) fetch('/api/tareas/' + id, { method:'DELETE', keepalive:true }).catch(() => {});
-});
-
-function actualizarStats(tareas) {
-  const lista = Array.isArray(tareas) ? tareas : [];
-  const pend = lista.filter(t => !t.hecha).length;
-  const total = lista.length;
-  const hoy = new Date();
-  const hechasHoy = lista.filter(t => {
-    if (!t.hecha) return false;
-    const c = t.completada;
-    if (typeof c !== 'string' || !c) return false;
-    const d = new Date(c);
-    if (isNaN(d.getTime())) return false;
-    return d.getFullYear() === hoy.getFullYear() && d.getMonth() === hoy.getMonth() && d.getDate() === hoy.getDate();
-  }).length;
-  const pct = total ? Math.round(lista.filter(t => t.hecha).length / total * 100) : 0;
-  $('#statPend').textContent = String(pend);
-  $('#statHoy').textContent = String(hechasHoy);
-  $('#statProg').textContent = pct + '%';
-  $('#statBarra').style.width = pct + '%';
-  const wrap = $('#statBarraWrap');
-  if (wrap) wrap.setAttribute('aria-valuenow', String(pct));
-  const vencidas = lista.filter(esVencida).length;
-  const aviso = $('#statsAviso');
-  if (vencidas > 0) {
-    aviso.textContent = '⚠️ ' + vencidas + ' tarea' + (vencidas === 1 ? '' : 's') + ' vencida' + (vencidas === 1 ? '' : 's');
-    aviso.hidden = false;
-  } else {
-    aviso.textContent = '';
-    aviso.hidden = true;
-  }
-}
-
-function crearEstadoVacio(icono, titulo, texto, conBoton) {
-  const wrap = document.createElement('div');
-  wrap.className = 'estado-vacio';
-  const ic = document.createElement('div');
-  ic.className = 'vacio-icono';
-  ic.textContent = icono;
-  ic.setAttribute('aria-hidden', 'true');
-  const ti = document.createElement('div');
-  ti.className = 'vacio-titulo';
-  ti.textContent = titulo;
-  const te = document.createElement('div');
-  te.className = 'vacio-texto';
-  te.textContent = texto;
-  wrap.append(ic, ti, te);
-  if (conBoton) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'vacio-btn';
-    b.textContent = 'Limpiar filtros';
-    b.onclick = () => {
-      busqueda = '';
-      estado = 'todas';
-      filtro = '';
-      $('#buscar').value = '';
-      localStorage.setItem(ESTADO_KEY, 'todas');
-      actualizarSegmentado();
-      render();
-    };
-    wrap.appendChild(b);
-  }
-  return wrap;
-}
-
 function render() {
-  if (edicionActiva) edicionActiva();
-  const tareas = tareasGuardadas;
-  const nueva = nuevaId;
-  nuevaId = null;
-  const ul = $('#lista');
-  ul.textContent = '';
-  pintarFiltros();
-  actualizarStats(tareas);
-
-  if (!selectorOrdenCreado) {
-    const contOrden = document.createElement('div');
-    contOrden.style.marginBottom = '10px';
-    contOrden.appendChild(crearSelectorOrden());
-    const filtrosDiv = $('#filtros');
-    if (filtrosDiv.parentNode) filtrosDiv.parentNode.insertBefore(contOrden, ul);
-    contOrdenRef = contOrden;
-    selectorOrdenCreado = true;
-  } else {
-    const sel = $('#ordenSel');
-    if (sel) sel.value = orden;
+  resumen();
+  for(const [valor,nombre] of vistas) {
+    const b=$('vista-'+valor); b.setAttribute('aria-pressed',String(vista===valor)); b.lastChild.textContent=tareas.filter(t=>enVista(t,valor)).length;
+    if(vista===valor)$('tituloVista').textContent=nombre;
   }
-
-  let visibles = tareas;
-  if (filtro) visibles = visibles.filter(t => catDe(t) === filtro);
-  if (estado === 'pendientes') visibles = visibles.filter(t => !t.hecha);
-  else if (estado === 'completadas') visibles = visibles.filter(t => !!t.hecha);
-  const q = sinAcentos(busqueda.trim());
-  if (q) visibles = visibles.filter(t => sinAcentos(t.texto || '').indexOf(q) !== -1);
-
-  const pos = new Map(tareas.map((t, i) => [t, i]));
-  visibles = visibles.slice().sort((a,b) => {
-    if (orden === 'alfabetico') {
-      return a.texto.localeCompare(b.texto, 'es');
-    }
-    if (orden === 'prioridad') {
-      const map = {alta:3, media:2, baja:1};
-      const pa = map[prioDe(a)], pb = map[prioDe(b)];
-      if (pa !== pb) return pb - pa;
-    }
-    if (orden === 'vence') {
-      const fa = (a.vence && /^\d{4}-\d{2}-\d{2}$/.test(a.vence)) ? new Date(a.vence + 'T00:00:00').getTime() : Infinity;
-      const fb = (b.vence && /^\d{4}-\d{2}-\d{2}$/.test(b.vence)) ? new Date(b.vence + 'T00:00:00').getTime() : Infinity;
-      if (fa !== fb) return fa - fb;
-    }
-    if (orden === 'recientes') {
-      // Las tareas se guardan en orden de creación, así que la posición sirve también
-      // para las tareas viejas que no tienen 'creada'.
-      return pos.get(b) - pos.get(a);
-    }
-    return 0;
+  const q=normal($('buscar').value.trim()), cat=$('fCategoria').value, pr=$('fPrioridad').value, et=normal($('fEtiqueta').value.trim()), ma=normal($('fMateria').value.trim()), tipo=$('fTipo').value;
+  let visibles=tareas.filter(t=>enVista(t,vista) && (cat==='*'||t.categoria===cat) && (!pr||t.prioridad===pr) && (!et||t.etiquetas.some(x=>normal(x)===et)) && (!ma||normal(t.materia).includes(ma)) && (!tipo||t.tipo===tipo) && (!q||normal([t.texto,t.notas,t.categoria,t.materia,t.tipo,...t.etiquetas,...t.subtareas.map(s=>s.texto)].join(' ')).includes(q)));
+  const orden=$('orden').value, pesos={alta:0,media:1,baja:2}, posicion=new Map(tareas.map((t,i)=>[t.id,i]));
+  visibles.sort((a,b)=>{
+    if(orden==='alfabetico') return a.texto.localeCompare(b.texto,'es');
+    if(orden==='prioridad') return pesos[a.prioridad]-pesos[b.prioridad]||posicion.get(b.id)-posicion.get(a.id);
+    if(orden==='recientes') return posicion.get(b.id)-posicion.get(a.id);
+    return (a.vence||'9999').localeCompare(b.vence||'9999')||pesos[a.prioridad]-pesos[b.prioridad]||posicion.get(b.id)-posicion.get(a.id);
   });
-
-  if (!visibles.length) {
-    const li = document.createElement('li');
-    li.className = 'vacio';
-    if (!tareas.length) {
-      li.appendChild(crearEstadoVacio('📝', 'Todo en orden', 'No tienes tareas. Escribe arriba la primera.', false));
-    } else if (q) {
-      li.appendChild(crearEstadoVacio('🔍', 'Sin resultados', 'Prueba con otra búsqueda o cambia los filtros.', true));
-    } else if (estado === 'pendientes' && !tareas.some(t => !t.hecha)) {
-      li.appendChild(crearEstadoVacio('🎉', '¡Todo listo!', 'No tienes tareas pendientes.', false));
-    } else if (estado === 'completadas' && !tareas.some(t => t.hecha)) {
-      li.appendChild(crearEstadoVacio('✅', 'Nada completado aún', 'Todavía no tienes tareas completadas.', false));
-    } else {
-      li.appendChild(crearEstadoVacio('🗂️', 'Sin tareas aquí', 'No hay tareas con estos filtros.', true));
-    }
-    ul.appendChild(li);
-  } else {
-    for (const t of visibles) {
-      const li = document.createElement('li');
-      if (t.hecha) li.className = 'hecha';
-      if (t.id === nueva) li.classList.add('nueva');
-
-      const check = document.createElement('button');
-      check.className = 'check';
-      check.type = 'button';
-      check.title = t.hecha ? 'Marcar pendiente' : 'Marcar hecha';
-      check.setAttribute('aria-label', check.title + ': ' + t.texto);
-      check.setAttribute('aria-pressed', t.hecha ? 'true' : 'false');
-      check.textContent = t.hecha ? '✓' : '';
-      check.onclick = async () => {
-        if (!prefiereReducido()) {
-          check.classList.add('pop');
-          await new Promise(r => setTimeout(r, 190));
-        }
-        try { await api('/api/tareas/' + t.id, { method:'PATCH', body: JSON.stringify({ hecha: !t.hecha }) }); } catch (e) {}
-        cargar();
-      };
-
-      const texto = document.createElement('span');
-      texto.className = 'texto';
-      texto.textContent = t.texto;
-
-      const edit = document.createElement('button');
-      edit.className = 'del';
-      edit.type = 'button';
-      edit.title = 'Editar';
-      edit.setAttribute('aria-label', 'Editar: ' + t.texto);
-      edit.textContent = '✏️';
-      edit.onclick = () => activarEdicion(li, texto, t);
-
-      const del = document.createElement('button');
-      del.className = 'del';
-      del.type = 'button';
-      del.title = 'Eliminar';
-      del.setAttribute('aria-label', 'Eliminar: ' + t.texto);
-      del.textContent = '✕';
-      del.onclick = async () => {
-        if (!prefiereReducido()) {
-          li.classList.add('saliendo');
-          await new Promise(r => setTimeout(r, 200));
-        }
-        borrarConDeshacer([t.id], 'Tarea borrada');
-      };
-
-      texto.ondblclick = () => activarEdicion(li, texto, t);
-
-      const pr = prioDe(t);
-      const prCol = PRIOR_COLOR[pr];
-      const prInd = document.createElement('span');
-      prInd.title = 'Prioridad: ' + pr;
-      prInd.style.cssText = 'width:6px; height:40px; border-radius:3px; background:' + prCol + '; flex-shrink:0;';
-
-      const meta = document.createElement('div');
-      meta.className = 'meta';
-      meta.style.cssText = 'display:flex; align-items:center; gap:6px; flex-wrap:wrap;';
-      const chipV = document.createElement('span');
-      const vtxt = fmtFechaCorta(t.vence);
-      const vencida = esVencida(t);
-      if (vtxt) {
-        chipV.textContent = vencida ? 'Vencida · ' + vtxt : vtxt;
-        chipV.style.cssText = 'padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600; background:' + (vencida ? 'var(--danger-bg)' : 'var(--icon-bg)') + '; color:' + (vencida ? 'var(--danger)' : 'var(--muted)') + '; border:' + (vencida ? '1px solid var(--danger)' : '1px solid var(--line)') + ';';
-      }
-
-      if (vtxt) meta.appendChild(chipV);
-      meta.appendChild(crearEtiqueta(t));
-
-      li.append(check, prInd, texto, meta, edit, del);
-      if (vencida) {
-        li.style.background = 'var(--danger-bg)';
-        li.style.boxShadow = 'inset 3px 0 0 var(--danger)';
-      }
-      ul.appendChild(li);
-    }
+  $('contador').textContent=`${visibles.length} ${visibles.length===1?'tarea':'tareas'} en esta vista · ${tareas.length} en total`;
+  $('lista').replaceChildren();
+  if(!visibles.length) {
+    const vacio=elemento('li','empty');vacio.append(elemento('h3','',tareas.length?'No hay tareas con estos filtros':'Tu espacio está listo'),elemento('p','',tareas.length?'Prueba otra vista o limpia los filtros.':'Agrega tu primera tarea y divídela en pequeños pasos.'),boton(tareas.length?'Limpiar filtros':'Crear tarea',()=>tareas.length?limpiarFiltros():abrirEditor()));$('lista').append(vacio);
   }
-
-  const pend = tareas.filter(t => !t.hecha).length;
-  $('#contador').textContent = `${pend} pendiente${pend === 1 ? '' : 's'} de ${tareas.length}`;
+  for(const t of visibles) pintarTarea(t);
+  const etiquetas=[...new Set(tareas.flatMap(t=>t.etiquetas))].sort((a,b)=>a.localeCompare(b,'es'));
+  $('etiquetasLista').replaceChildren(...etiquetas.map(s=>{const o=elemento('option');o.value=s;return o;}));
 }
-
-function actualizarSegmentado() {
-  const btns = document.querySelectorAll('.seg-btn');
-  for (const btn of btns) {
-    btn.classList.toggle('activo', btn.dataset.estado === estado);
+function pintarTarea(t) {
+  const tarde=!t.hecha&&t.vence&&t.vence<dia(), li=elemento('li',`task${t.hecha?' done':''}${tarde?' overdue':''}`), top=elemento('div','task-top');li.dataset.id=t.id;
+  const checkLabel=elemento('label','complete-label'),check=document.createElement('input');check.type='checkbox';check.checked=t.hecha;check.setAttribute('aria-label',(t.hecha?'Marcar pendiente: ':'Completar: ')+t.texto);
+  check.onchange=ejecutar(async()=>{check.disabled=true;try{await api('/api/tareas/'+t.id,{method:'PATCH',body:JSON.stringify({hecha:check.checked})});await cargar();if(!t.hecha&&t.recurrencia)aviso('Tarea completada. La siguiente repetición está lista.');}catch(e){check.checked=t.hecha;throw e;}finally{check.disabled=false;}});
+  checkLabel.append(check);const main=elemento('div','task-main');main.append(elemento('h3','task-title',t.texto));
+  const chips=elemento('div','chips');
+  const chip=(texto,clase='')=>chips.append(elemento('span','chip '+clase,texto));
+  chip(t.categoria||'Sin categoría');chip('Prioridad '+t.prioridad,t.prioridad==='alta'?'high':'');
+  if(t.vence)chip((tarde?'Vencida · ':'Fecha · ')+fechaBonita(t.vence),tarde?'late':'');
+  if(t.materia)chip(t.materia);if(t.tipo)chip(t.tipo);if(t.recurrencia)chip('Repetición '+t.recurrencia);
+  t.etiquetas.forEach(e=>chip('#'+e));main.append(chips);
+  if(t.subtareas.length) {
+    const hechas=t.subtareas.filter(s=>s.hecha).length,pct=Math.round(hechas/t.subtareas.length*100),label=elemento('div','progress-label');label.append(elemento('span','',`${hechas} de ${t.subtareas.length} pasos`),elemento('span','',pct+'%'));main.append(label);
+    const progress=document.createElement('progress');progress.max=t.subtareas.length;progress.value=hechas;progress.setAttribute('aria-label','Progreso de subtareas de '+t.texto);main.append(progress);
   }
+  if(t.notas || t.subtareas.length) {
+    const details=document.createElement('details');details.append(elemento('summary','',`Ver ${t.notas&&t.subtareas.length?'notas y subtareas':t.notas?'notas':'subtareas'}`));
+    if(t.notas) details.append(elemento('p','notes',t.notas));
+    const ul=elemento('ul','checklist');
+    t.subtareas.forEach(s=>{const row=document.createElement('li'),label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=s.hecha;input.onchange=ejecutar(async()=>{input.disabled=true;try{await api('/api/tareas/'+t.id,{method:'PATCH',body:JSON.stringify({subtareas:t.subtareas.map(x=>x.id===s.id?{...x,hecha:input.checked}:x)})});await cargar();const nueva=[...$('lista').children].find(e=>e.dataset.id===t.id);if(nueva){nueva.querySelector('details').open=true;const checks=nueva.querySelectorAll('.checklist input');checks[t.subtareas.indexOf(s)]?.focus();}}catch(e){input.checked=s.hecha;throw e;}finally{input.disabled=false;}});label.append(input,document.createTextNode(s.texto));row.append(label);ul.append(row);});
+    if(t.subtareas.length)details.append(ul);main.append(details);
+  }
+  if(t.hecha&&t.completada)main.append(elemento('p','hint','Completada el '+new Date(t.completada).toLocaleDateString('es-MX')));
+  top.append(checkLabel,main);li.append(top);
+  const acciones=elemento('div','task-actions');const editar=boton('Editar',()=>abrirEditor(t));editar.setAttribute('aria-label','Editar: '+t.texto);const borrar=boton('Eliminar',()=>eliminar([t]),'danger');borrar.setAttribute('aria-label','Eliminar: '+t.texto);acciones.append(editar,borrar);li.append(acciones);$('lista').append(li);
 }
-
-(function initSegmentado() {
-  const btns = document.querySelectorAll('.seg-btn');
-  for (const btn of btns) {
-    btn.onclick = () => {
-      if (estado === btn.dataset.estado) return;
-      estado = btn.dataset.estado;
-      localStorage.setItem(ESTADO_KEY, estado);
-      actualizarSegmentado();
-      render();
-    };
-  }
-  actualizarSegmentado();
-})();
-
-$('#buscar').oninput = e => {
-  busqueda = e.target.value;
-  render();
-};
-
-$('#form').onsubmit = async e => {
-  e.preventDefault();
-  const texto = $('#nueva').value.trim();
-  if (!texto) return;
-  const pr = $('#priorNueva').value;
-  const prOk = (pr === 'alta' || pr === 'media' || pr === 'baja') ? pr : 'media';
-  const v = $('#venceNueva').value;
-  const vOk = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '';
-  let res;
+async function eliminar(lista) {
+  if(!lista.length){aviso('No hay tareas completadas para borrar.');return;}
+  if(lista.length>1&&!confirm(`¿Borrar ${lista.length} tareas completadas?`))return;
+  if(lista.length>1)await api('/api/tareas?hechas=1',{method:'DELETE'});
+  else await api('/api/tareas/'+lista[0].id,{method:'DELETE'});
+  await cargar();
+  aviso(`${lista.length} ${lista.length===1?'tarea eliminada':'tareas eliminadas'}.`,false,async()=>{await api('/api/importar',{method:'POST',body:JSON.stringify({version:2,tareas:lista})});await cargar();aviso('Eliminación deshecha.');});
+}
+function limpiarFiltros() {
+  $('buscar').value='';$('fCategoria').value='*';$('fPrioridad').value='';$('fEtiqueta').value='';$('fMateria').value='';$('fTipo').value='';vista='pendientes';render();
+}
+function actualizarPrepa() { $('prepa').hidden=$('categoria').value!=='Prepa'; }
+function abrirEditor(t = null) {
+  editando=t;subBorrador=t?t.subtareas.map(s=>({...s})):[];sucio=false;$('editor').reset();$('errorEditor').hidden=true;
+  for(const k of ['texto','categoria','prioridad','vence','recurrencia','materia','tipo','notas'])$(k).value=t?t[k]:(k==='prioridad'?'media':'');
+  $('etiquetas').value=t?t.etiquetas.join(', '):'';
+  $('tituloEditor').textContent=t?'Editar tarea':'Nueva tarea';$('guardar').textContent=t?'Guardar cambios':'Crear tarea';actualizarPrepa();pintarSubEditor();$('dialogo').showModal();$('texto').focus();
+}
+function pintarSubEditor() {
+  $('subEditor').replaceChildren();
+  subBorrador.forEach((s,i)=>{const li=document.createElement('li'),check=document.createElement('input'),texto=document.createElement('input');check.type='checkbox';check.checked=s.hecha;check.setAttribute('aria-label','Subtarea completada '+(i+1));check.onchange=()=>{s.hecha=check.checked;sucio=true;};texto.type='text';texto.value=s.texto;texto.required=true;texto.maxLength=200;texto.setAttribute('aria-label','Texto de subtarea '+(i+1));texto.oninput=()=>{s.texto=texto.value;sucio=true;};const quitar=boton('Quitar',()=>{subBorrador.splice(i,1);sucio=true;pintarSubEditor();$('subTexto').focus();});quitar.setAttribute('aria-label','Quitar subtarea '+(i+1));li.append(check,texto,quitar);$('subEditor').append(li);});
+}
+function agregarSub() {
+  const texto=$('subTexto').value.trim();if(!texto)return;
+  if(subBorrador.length>=100){$('errorEditor').textContent='Máximo 100 subtareas.';$('errorEditor').hidden=false;return;}
+  subBorrador.push({texto,hecha:false});$('subTexto').value='';sucio=true;pintarSubEditor();$('subTexto').focus();
+}
+function cerrarEditor() { if(guardando)return;if(sucio&&!confirm('¿Descartar los cambios sin guardar?'))return;$('dialogo').close(); }
+$('editor').addEventListener('input',()=>{sucio=true;});
+$('editor').onsubmit=async e=>{
+  e.preventDefault();if(guardando)return;
+  // No perder un paso escrito aunque no se haya pulsado Agregar.
+  if($('subTexto').value.trim()){if(subBorrador.length>=100){$('errorEditor').textContent='Máximo 100 subtareas.';$('errorEditor').hidden=false;return;}agregarSub();}
+  const b={};for(const k of ['texto','categoria','prioridad','vence','recurrencia','materia','tipo','notas'])b[k]=$(k).value;
+  if(b.categoria!=='Prepa'){b.materia='';b.tipo='';}
+  b.etiquetas=$('etiquetas').value.split(',').map(x=>x.trim()).filter(Boolean);b.subtareas=subBorrador;
+  if(b.recurrencia&&!b.vence){$('errorEditor').textContent='Elige una fecha límite para repetir esta tarea.';$('errorEditor').hidden=false;$('vence').focus();return;}
+  guardando=true;$('guardar').disabled=true;
   try {
-    res = await api('/api/tareas', { method:'POST', body: JSON.stringify({ texto, categoria: $('#catNueva').value, prioridad: prOk, vence: vOk }) });
-  } catch (e) {
-    return; // se conserva lo escrito para reintentar; el aviso ya se mostró
-  }
-  try {
-    const creada = await res.json();
-    if (creada && creada.id) nuevaId = creada.id;
-  } catch (e) {}
-  $('#nueva').value = '';
-  $('#catNueva').value = '';
-  $('#priorNueva').value = 'media';
-  $('#venceNueva').value = '';
-  cargar();
+    await api(editando?'/api/tareas/'+editando.id:'/api/tareas',{method:editando?'PATCH':'POST',body:JSON.stringify(b)});
+    sucio=false;$('dialogo').close();await cargar();aviso(editando?'Cambios guardados.':'Tarea creada. Si no aparece, revisa la vista y los filtros.');
+  }catch(error){if($('dialogo').open){$('errorEditor').textContent=error.message;$('errorEditor').hidden=false;}else aviso(error.message,true);}
+  finally{guardando=false;$('guardar').disabled=false;}
 };
-
-$('#limpiar').onclick = () => {
-  const ids = tareasGuardadas.filter(t => t.hecha).map(t => t.id);
-  if (!ids.length) { mostrarAviso('No hay tareas completadas para borrar.', { ms: 2500 }); return; }
-  borrarConDeshacer(ids, ids.length === 1 ? '1 tarea completada borrada' : ids.length + ' completadas borradas');
-};
-
-cargar();
+$('categoria').onchange=actualizarPrepa;$('agregarSub').onclick=agregarSub;
+$('subTexto').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();agregarSub();}};
+$('cancelar').onclick=cerrarEditor;$('cerrarEditor').onclick=cerrarEditor;
+$('dialogo').addEventListener('cancel',e=>{e.preventDefault();cerrarEditor();});
+window.addEventListener('beforeunload',e=>{if(sucio&&$('dialogo').open){e.preventDefault();e.returnValue='';}});
+$('nueva').onclick=()=>abrirEditor();$('limpiarFiltros').onclick=limpiarFiltros;
+$('actualizar').onclick=ejecutar(cargar);
+for(const id of ['buscar','fCategoria','fPrioridad','fEtiqueta','fMateria','fTipo','orden'])$(id).addEventListener(id==='buscar'||id==='fEtiqueta'||id==='fMateria'?'input':'change',()=>{if(config)render();});
+$('cerrarAviso').onclick=()=>{$('aviso').hidden=true;};
+$('deshacer').onclick=ejecutar(async()=>{if(!accionDeshacer)return;const fn=accionDeshacer;$('deshacer').disabled=true;try{await fn();}finally{$('deshacer').disabled=false;}});
+$('borrarCompletadas').onclick=ejecutar(()=>eliminar(tareas.filter(t=>t.hecha)));
+$('exportar').onclick=ejecutar(async()=>{const datos=await api('/api/respaldo'),url=URL.createObjectURL(new Blob([JSON.stringify(datos,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='mis-tareas-'+dia()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);aviso('Respaldo exportado.');});
+$('importar').onclick=()=>{$('archivo').value='';$('archivo').click();};
+$('archivo').onchange=ejecutar(async()=>{
+  const archivo=$('archivo').files[0];if(!archivo)return;if(archivo.size>5*1024*1024)throw new Error('El respaldo supera 5 MB.');
+  let datos;try{datos=JSON.parse((await archivo.text()).replace(/^\uFEFF/,''));}catch{throw new Error('El archivo no contiene JSON válido.');}
+  const modo=$('modoImportar').value;
+  if(!confirm(modo==='reemplazar'?'¿Reemplazar todas tus tareas por este respaldo? Exporta una copia antes de continuar.':'¿Fusionar este respaldo? Las tareas con el mismo ID se actualizarán con los datos del archivo.'))return;
+  $('importar').disabled=true;
+  try{const resultado=await api('/api/importar?modo='+modo,{method:'POST',body:JSON.stringify(datos)});await cargar();aviso(`${resultado.importadas} tareas importadas. ${resultado.total} en total.`);}finally{$('importar').disabled=false;}
+});
+function aplicarTema(oscuro) {document.documentElement.dataset.theme=oscuro?'dark':'light';$('tema').textContent=oscuro?'Modo claro':'Modo oscuro';$('tema').setAttribute('aria-pressed',String(oscuro));$('tema').setAttribute('aria-label',oscuro?'Activar modo claro':'Activar modo oscuro');}
+let tema;try{tema=localStorage.getItem('mis-tareas-tema')||localStorage.getItem('tema');}catch{}
+aplicarTema(tema?tema==='dark':matchMedia('(prefers-color-scheme: dark)').matches);
+$('tema').onclick=()=>{const oscuro=document.documentElement.dataset.theme!=='dark';aplicarTema(oscuro);try{localStorage.setItem('mis-tareas-tema',oscuro?'dark':'light');}catch{}};
+async function iniciar() {
+  $('nueva').disabled=true;
+  config=await api('/api/config');
+  for(const id of ['categoria','fCategoria'])for(const cat of config.categorias){const o=elemento('option','',cat||'Sin categoría');o.value=cat;$(id).append(o);}
+  for(const id of ['tipo','fTipo'])for(const tipo of config.tipos){if(id==='fTipo'&&!tipo)continue;const o=elemento('option','',tipo||'Sin tipo');o.value=tipo;$(id).append(o);}
+  for(const [valor,nombre] of vistas){const b=boton('',()=>{vista=valor;render();});b.id='vista-'+valor;b.append(elemento('span','',nombre),elemento('span','count','0'));$('vistas').append(b);}
+  await cargar();$('nueva').disabled=false;
+}
+iniciar().catch(e=>{aviso(e.message+' Recarga la página para reintentar.',true);$('contador').textContent='No se pudieron cargar las tareas.';});
 </script>
 </body>
 </html>

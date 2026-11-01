@@ -1,5 +1,31 @@
 # Changelog
 
+## [2.0.0] - Sin publicar - 2026-11-01
+
+### Agregado
+- Sistema personal en español con categorías Prepa, Proyectos personales, Aprendizaje, Trabajo, Personal, Casa, Salud y Compras; materia y tipo opcionales para Prepa.
+- Subtareas con IDs, checklist, barra y porcentaje de progreso; notas largas y etiquetas libres.
+- Recurrencias diaria, semanal y mensual creadas en el servidor, con fecha anclada al día original, reinicio de checklist y protección contra duplicados al repetir una petición o reabrir una tarea.
+- Vistas Hoy, Próximos 7 días, Vencidas y Sin fecha, junto con Pendientes, Completadas y Todas; filtros combinables y búsqueda sin acentos en todo el contenido.
+- Resumen de pendientes por categoría, vencidas, completadas en la semana y racha según el calendario local.
+- Exportación e importación JSON desde la interfaz, con fusión por ID o reemplazo confirmado y validación integral antes de guardar.
+- Endpoints `/api/config`, `/api/respaldo`, `/api/importar` y consulta individual de tareas.
+- `test.js` y `npm test`: integración HTTP con puerto libre y almacenamiento temporal, sin dependencias.
+
+### Cambiado
+- Interfaz móvil primero, panel lateral en escritorio, editor completo en diálogo, modo oscuro persistente, controles con etiquetas y navegación por teclado.
+- Persistencia versionada en `DATA_DIR/tareas.json`, escrituras mediante archivo temporal y renombrado, y migración automática con copia del original. Estudio se convierte en Aprendizaje; otras categorías antiguas se conservan como etiquetas.
+- Validaciones de tipos, tamaños, fechas reales y coherencia de campos en creación, edición e importación. Se mantienen las rutas históricas, la lista de `GET /api/tareas` y la alternancia de estado con PATCH vacío.
+- Límite de petición y conjunto guardado ampliado a 5 MB, con reserva para que el respaldo exportado pueda importarse.
+- Deshacer restaura el último borrado mediante importación de sus IDs; el borrado se persiste de inmediato. Borrar completadas usa el endpoint histórico de borrado colectivo, previa confirmación.
+- README con uso, variables de entorno, semántica de recurrencias y estadísticas, migración, respaldos, esquema, validaciones y pruebas.
+
+### Corregido
+- Las peticiones concurrentes no pierden tareas ni generan sucesoras repetidas.
+- Un archivo corrupto detiene el arranque sin sobrescribir los datos; la migración no inventa fechas de completado.
+- Los errores de almacenamiento devuelven 500 y no cambian la colección en memoria.
+- Reiniciar con datos ya migrados no genera copias innecesarias por el orden de las propiedades JSON.
+
 ## [Sin publicar] - rama `arreglos-raptor` (commits `66e9e53` y `5bbb7c4`), 10 de octubre de 2026
 
 Arreglos de los 13 errores de `ERRORES.md` y de 2 detalles encontrados en la segunda prueba. Probado por Tricera: **PASA**.
