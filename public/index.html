@@ -556,7 +556,7 @@
   .candado { margin:12px 0; padding:14px 16px; border-radius:14px; border:1px solid var(--line); text-align:center; }
   .candado[hidden] { display:none; }
   .candado p { margin:0 0 10px; }
-  #form[hidden], .stats-panel[hidden], .barra[hidden] { display:none !important; }
+  #form[hidden], .stats-panel[hidden], .barra[hidden], #filtros[hidden], #lista[hidden], footer[hidden] { display:none !important; }
   .candado a { display:inline-block; padding:8px 14px; border-radius:10px; background:#6366f1; color:#fff; text-decoration:none; font-weight:600; }
 </style>
 </head>
@@ -673,10 +673,16 @@ async function api(url, opts={}) {
 // Sin sesión de Haunt Vortex: se muestra el aviso con el enlace para entrar y se oculta el formulario.
 function mostrarCandado() {
   const c = $('#candado');
-  if (!c || !c.hidden) return;
+  if (!c) return;
   c.hidden = false;
-  for (const sel of ['#form', '.stats-panel', '.barra']) { const el = document.querySelector(sel); if (el) el.hidden = true; }
+  ocultarControlesSinSesion();
 }
+// Oculta formulario, estadísticas, filtros, lista, pie y orden cuando no hay sesión.
+function ocultarControlesSinSesion() {
+  for (const sel of ['#form', '.stats-panel', '.barra', '#filtros', '#lista', 'footer']) { const el = document.querySelector(sel); if (el) el.hidden = true; }
+  if (typeof contOrdenRef !== 'undefined' && contOrdenRef) contOrdenRef.hidden = true;
+}
+function sinSesion() { const c = $('#candado'); return !!c && !c.hidden; }
 // Los errores ya avisados en pantalla no necesitan ensuciar la consola.
 window.addEventListener('unhandledrejection', e => { if (e.reason && e.reason.avisado) e.preventDefault(); });
 
@@ -1142,6 +1148,7 @@ function render() {
     if (filtrosDiv.parentNode) filtrosDiv.parentNode.insertBefore(contOrden, ul);
     contOrdenRef = contOrden;
     selectorOrdenCreado = true;
+    if (sinSesion()) contOrden.hidden = true;
   } else {
     const sel = $('#ordenSel');
     if (sel) sel.value = orden;
