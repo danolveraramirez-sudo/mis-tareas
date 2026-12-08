@@ -556,6 +556,7 @@
   .candado { margin:12px 0; padding:14px 16px; border-radius:14px; border:1px solid var(--line); text-align:center; }
   .candado[hidden] { display:none; }
   .candado p { margin:0 0 10px; }
+  #form[hidden], .stats-panel[hidden], .barra[hidden] { display:none !important; }
   .candado a { display:inline-block; padding:8px 14px; border-radius:10px; background:#6366f1; color:#fff; text-decoration:none; font-weight:600; }
 </style>
 </head>
@@ -674,7 +675,7 @@ function mostrarCandado() {
   const c = $('#candado');
   if (!c || !c.hidden) return;
   c.hidden = false;
-  const f = $('#form'); if (f) f.hidden = true;
+  for (const sel of ['#form', '.stats-panel', '.barra']) { const el = document.querySelector(sel); if (el) el.hidden = true; }
 }
 // Los errores ya avisados en pantalla no necesitan ensuciar la consola.
 window.addEventListener('unhandledrejection', e => { if (e.reason && e.reason.avisado) e.preventDefault(); });
