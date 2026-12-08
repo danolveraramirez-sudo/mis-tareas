@@ -553,6 +553,10 @@
       transition-duration:.001ms !important;
     }
   }
+  .candado { margin:12px 0; padding:14px 16px; border-radius:14px; border:1px solid var(--line); text-align:center; }
+  .candado[hidden] { display:none; }
+  .candado p { margin:0 0 10px; }
+  .candado a { display:inline-block; padding:8px 14px; border-radius:10px; background:#6366f1; color:#fff; text-decoration:none; font-weight:600; }
 </style>
 </head>
 <body>
@@ -562,6 +566,11 @@
     <h1>Mis tareas ✓</h1>
     <p class="sub" id="fecha"></p>
   </header>
+  <div class="candado" id="candado" hidden role="alert">
+    <p>🔒 Para ver tus tareas, entra con tu cuenta de Haunt Vortex.</p>
+    <a id="candadoEntrar" href="https://hauntvortex.dolzer.cloud/login?volver=https%3A%2F%2Ftareas.dolzer.cloud%2F" target="_blank" rel="noopener">Entrar con Haunt Vortex</a>
+    <p style="margin:10px 0 0; font-size:.85em">Cuando hayas entrado, vuelve aquí y <a href="./" style="background:none;color:inherit;padding:0;text-decoration:underline">actualiza esta página</a>.</p>
+  </div>
   <div class="stats-panel">
     <div class="stats">
       <div class="stat">
@@ -648,6 +657,10 @@ async function api(url, opts={}) {
     mostrarAviso('No se pudo conectar con el servidor. Revisa tu conexión e intenta de nuevo.', { error:true });
     e.avisado = true; throw e;
   }
+  if (res.status === 401) {
+    mostrarCandado();
+    const e = new Error('Sin sesión'); e.avisado = true; throw e;
+  }
   if (!res.ok) {
     let msg = '';
     try { msg = (await res.clone().json()).error || ''; } catch (e) {}
@@ -655,6 +668,13 @@ async function api(url, opts={}) {
     const e = new Error(msg || ('HTTP ' + res.status)); e.avisado = true; throw e;
   }
   return res;
+}
+// Sin sesión de Haunt Vortex: se muestra el aviso con el enlace para entrar y se oculta el formulario.
+function mostrarCandado() {
+  const c = $('#candado');
+  if (!c || !c.hidden) return;
+  c.hidden = false;
+  const f = $('#form'); if (f) f.hidden = true;
 }
 // Los errores ya avisados en pantalla no necesitan ensuciar la consola.
 window.addEventListener('unhandledrejection', e => { if (e.reason && e.reason.avisado) e.preventDefault(); });
